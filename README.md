@@ -90,7 +90,8 @@ Big Data Analytics
 
 ## Project Files
 
-- `index.html` — the whole site and game in one self-contained file (no CDN, no external fonts, opens offline).
+- `index.html` — the whole site and game in one self-contained file (no CDN, no external fonts,
+  opens offline). This is the file GitHub Pages serves.
 - `body.html` — page markup.
 - `site.css`, `light.css` — dark theme and the light theme.
 - `i18n.js` — Arabic/English dictionary, language and theme handling.
@@ -102,6 +103,41 @@ Big Data Analytics
 ## Notebook and data
 
 - **`HarvardX_MITx_BigData_Spark.ipynb`** — the whole analysis, 46 code cells in seven sections, the
-  source of every number above. Open it on GitHub to read it, or in Colab to run it.
-- **`data/README.md`** — what the dataset is, its size and columns, and the Drive folder it is
-  downloaded from. The 85.7 MB CSV is not committed to the repository because of its size.
+  source of every number above. Open it on GitHub to read it, or in Colab to run it. Its section 1
+  downloads the raw `Courses.csv` from Drive if the file is not already next to the notebook, so it
+  runs the same wherever it sits.
+
+### `raw_data/` — before cleaning
+
+- **`raw_data/Courses.csv.gz`** — the raw HarvardX / MITx person-course file, gzip of the original
+  77,698,945-byte `Courses.csv` (74.1 MB, 22 columns, one row per student per course run, academic
+  year 2013, de-identified). This is the file the project started from.
+
+```bash
+gunzip -k raw_data/Courses.csv.gz      # gives back Courses.csv, 77,698,945 bytes
+```
+
+### `clean_data/` — after cleaning
+
+- **`clean_data/courses_clean.csv.gz`** — the cleaned dataset the notebook reads: 641,138 rows ×
+  22 columns, 89,872,837 bytes uncompressed, 12,291,282 bytes compressed. Dead and leaky columns
+  dropped, `grade` parsed to `grade_num`, impossible years of birth and dates fixed, missing values
+  filled, derived columns added.
+
+```bash
+gunzip -k clean_data/courses_clean.csv.gz    # gives back courses_clean.csv, 89,872,837 bytes
+```
+
+```python
+import pandas as pd
+df = pd.read_csv("clean_data/courses_clean.csv.gz")
+df.shape          # (641138, 22)
+```
+
+- **`clean_data/make_courses_clean.ipynb`** — the notebook that produces the clean file from the raw
+  one. It runs on Colab: it authenticates to Google Drive, downloads the raw CSV and writes the clean
+  file back to the project folder. The same cleaning is in the main notebook, cells 8–14.
+
+The uncompressed copies, plus the 300-student `students.json` the game draws from, are in the
+project Drive folder:
+https://drive.google.com/drive/folders/1sX59hxQQzso76xeHYD3YMU3pTNvLCk0q
