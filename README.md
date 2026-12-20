@@ -47,8 +47,8 @@ Seven points, each with its owner and the notebook code cells that carry it (cod
 | --- | --- | --- | --- |
 | 1 | اختيار الداتا وفهم التوزيع | علياء خالد | 4، 5، 6، 7، 25، 27، 28 |
 | 2 | التنظيف والقيم الناقصة والتكرار | شهد محمد | 8، 9، 10، 11، 12، 13، 14 |
-| 3 | RDD | يوأنس جرجس | 15–22 |
-| 4 | DataFrame | شهد محمد | 23، 24، 26، 29 |
+| 3 | RDD | يوأنس جرجس | 15–22، 26 |
+| 4 | DataFrame | شهد محمد | 23، 24، 29 |
 | 5 | Spark SQL | مريم عبد الحي | 14، 30، 31، 32، 33، 34، 35 |
 | 6 | الموديلات ومقارنتها | يوسف حمدي | 36–42 |
 | 7 | النتائج النهائية وأفضل موديل | محمود بدران | 34، 43، 44، 45، 46 |
@@ -99,5 +99,9 @@ Big Data Analytics
 - `students.js` — the 300-student pool the game draws from (test split only).
 - `build.py` — assembles the parts into `index.html`.
 
-The analysis notebook (`HarvardX_MITx_BigData_Spark.ipynb`) is the source of every number above;
-the site is built from its final run.
+## Notebook and data
+
+- **`HarvardX_MITx_BigData_Spark.ipynb`** — the whole analysis, 46 code cells in seven sections, the
+  source of every number above. Open it on GitHub to read it, or in Colab to run it.
+- **`data/README.md`** — what the dataset is, its size and columns, and the Drive folder it is
+  downloaded from. The 85.7 MB CSV is not committed to the repository because of its size.
