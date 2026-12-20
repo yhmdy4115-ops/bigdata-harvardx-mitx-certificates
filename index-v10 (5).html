@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مين بيكمّل؟ — HarvardX / MITx مع PySpark</title>
+<style>
+:root{
+  --bg:#05070d; --bg2:#0a1020; --panel:#0d1425; --panel2:#111a2e;
+  --line:rgba(140,170,255,.14); --ink:#eaf0ff; --dim:#93a3c6; --dim2:#5f6f92;
+  --cyan:#1ee3ff; --amber:#ffb020; --pink:#ff2d78; --lime:#7cff6b; --violet:#a06bff;
+  --glow:0 0 40px rgba(30,227,255,.25);
+  --f-ar:"Segoe UI","Noto Sans Arabic",Tahoma,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--f-ar);
+  -webkit-font-smoothing:antialiased; overflow-x:hidden; line-height:1.6;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(900px 600px at 85% -10%, rgba(30,227,255,.13), transparent 60%),
+    radial-gradient(800px 700px at 5% 20%, rgba(160,107,255,.12), transparent 60%),
+    radial-gradient(700px 600px at 50% 110%, rgba(255,45,120,.10), transparent 60%);
+}
+.wrap{position:relative; z-index:1; width:min(1180px,92vw); margin:0 auto}
+.ltr{direction:ltr; unicode-bidi:isolate; font-family:var(--f-mono); letter-spacing:.01em}
+.num{font-family:var(--f-mono); font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate}
+
+/* ---------- top nav ---------- */
+.topbar{position:fixed; top:0; left:0; right:0; z-index:50; backdrop-filter:blur(14px);
+  background:linear-gradient(180deg, rgba(5,7,13,.92), rgba(5,7,13,.55)); border-bottom:1px solid var(--line)}
+.topbar .inner{width:min(1180px,94vw); margin:0 auto; display:flex; align-items:center; gap:18px; padding:10px 0}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700; font-size:.95rem; white-space:nowrap}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan); box-shadow:0 0 14px var(--cyan); animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.55}}
+.navlinks{display:flex; gap:6px; margin-inline-start:auto; overflow-x:auto; scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{color:var(--dim); text-decoration:none; font-size:.82rem; padding:7px 12px; border-radius:999px; white-space:nowrap; border:1px solid transparent; transition:.25s}
+.navlinks a:hover{color:var(--ink); background:rgba(255,255,255,.05)}
+.navlinks a.on{color:#04121a; background:var(--cyan); border-color:var(--cyan); font-weight:700}
+.progress{height:2px; background:transparent}
+.progress i{display:block; height:2px; width:0; background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink)); box-shadow:0 0 12px rgba(30,227,255,.8)}
+
+/* ---------- shared ---------- */
+section{padding:clamp(64px,9vh,120px) 0; position:relative; scroll-margin-top:64px}
+@keyframes cardin{from{opacity:0; transform:translateY(18px) scale(.97)}}
+.kicker{display:inline-flex; align-items:center; gap:8px; font-size:.78rem; letter-spacing:.16em;
+  color:var(--cyan); text-transform:uppercase; font-family:var(--f-mono); border:1px solid rgba(30,227,255,.3);
+  padding:6px 12px; border-radius:999px; background:rgba(30,227,255,.07)}
+h2{font-size:clamp(1.7rem,3.6vw,3rem); line-height:1.25; margin:.6em 0 .3em; letter-spacing:-.01em}
+.lead{color:var(--dim); font-size:clamp(1rem,1.35vw,1.15rem); max-width:62ch; margin:0 0 2.2rem}
+.tag{display:inline-block; font-family:var(--f-mono); font-size:.72rem; padding:3px 9px; border-radius:6px;
+  border:1px solid var(--line); color:var(--dim); background:rgba(255,255,255,.03)}
+.tag.warn{color:var(--amber); border-color:rgba(255,176,32,.45); background:rgba(255,176,32,.09)}
+.tag.ok{color:var(--lime); border-color:rgba(124,255,107,.4); background:rgba(124,255,107,.08)}
+.reveal{opacity:0; transform:translateY(26px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1; transform:none}
+
+/* ---------- hero ---------- */
+#hero{min-height:100svh; display:flex; align-items:center; padding-top:90px; overflow:hidden}
+.hero-grid{display:grid; gap:34px}
+#hero h1{font-size:clamp(2.1rem,6.2vw,4.6rem); line-height:1.12; margin:.35em 0 .2em; letter-spacing:-.02em}
+#hero h1 .big{background:linear-gradient(100deg,var(--cyan) 0%,#9df 35%,var(--violet) 65%,var(--pink) 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 26px rgba(30,227,255,.35));
+  background-size:220% 100%; animation:shift 9s linear infinite}
+@keyframes shift{to{background-position:220% 0}}
+#hero h1 .line{display:block; opacity:0; transform:translateY(22px); animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+#hero h1 .line:nth-child(2){animation-delay:.12s}
+#hero h1 .line:nth-child(3){animation-delay:.24s}
+@keyframes rise{to{opacity:1; transform:none}}
+#hero p.sub{color:var(--dim); font-size:clamp(1rem,1.5vw,1.25rem); max-width:56ch; margin:0}
+.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-top:30px}
+.kpi{position:relative; padding:18px 16px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg,var(--panel),rgba(13,20,37,.4)); overflow:hidden}
+.kpi::after{content:""; position:absolute; inset:0; background:radial-gradient(120px 60px at 100% 0,rgba(30,227,255,.14),transparent 70%)}
+.kpi b{display:block; font-family:var(--f-mono); font-size:clamp(1.5rem,3vw,2.1rem); line-height:1.1; letter-spacing:-.02em}
+.kpi span{display:block; color:var(--dim); font-size:.85rem; margin-top:6px}
+.kpi.c1 b{color:var(--cyan)} .kpi.c2 b{color:var(--violet)} .kpi.c3 b{color:var(--amber)} .kpi.c4 b{color:var(--pink)}
+.scrollhint{display:flex; align-items:center; gap:10px; color:var(--dim2); font-size:.8rem; margin-top:34px}
+.scrollhint i{width:22px; height:34px; border:1px solid var(--line); border-radius:12px; position:relative}
+.scrollhint i::after{content:""; position:absolute; left:50%; top:7px; width:3px; height:7px; border-radius:2px; background:var(--cyan); transform:translateX(-50%); animation:wheel 1.8s infinite}
+@keyframes wheel{0%{opacity:0; transform:translate(-50%,0)}30%{opacity:1}100%{opacity:0; transform:translate(-50%,14px)}}
+.hero-facts{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+
+
+
+/* team tabs + badges */
+.teamtabs{display:flex; gap:6px; background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; padding:4px}
+.teamtab{appearance:none; border:0; cursor:pointer; background:transparent; color:var(--dim); font-family:var(--f-ar);
+  font-size:.82rem; padding:7px 12px; border-radius:9px; display:flex; align-items:center; gap:6px; transition:.2s}
+.teamtab b{font-family:var(--f-mono); font-size:.78rem; color:var(--dim2)}
+.teamtab.on{background:rgba(30,227,255,.14); color:var(--ink); box-shadow:inset 0 0 0 1px rgba(30,227,255,.4)}
+.teamtab.on[data-team="guest"]{background:rgba(255,176,32,.14); box-shadow:inset 0 0 0 1px rgba(255,176,32,.45)}
+.teamtab.on[data-team="model"]{background:rgba(160,107,255,.16); box-shadow:inset 0 0 0 1px rgba(160,107,255,.5)}
+.badges{display:flex; gap:4px; flex-wrap:wrap; margin-top:2px}
+.bdg{font-size:.66rem; padding:2px 8px; border-radius:999px; font-family:var(--f-ar); border:1px solid}
+.bdg.you{color:#04121a; background:var(--cyan); border-color:var(--cyan)}
+.bdg.guest{color:#1a1000; background:var(--amber); border-color:var(--amber)}
+.bdg.model{color:#fff; background:rgba(160,107,255,.85); border-color:var(--violet)}
+.card.inYou{border-color:rgba(30,227,255,.9); box-shadow:inset 0 0 0 2px rgba(30,227,255,.55)}
+.card.inGuest{border-color:rgba(255,176,32,.9); box-shadow:inset 0 0 0 2px rgba(255,176,32,.45)}
+.card.inModel{border-color:rgba(160,107,255,.9); box-shadow:inset 0 0 0 2px rgba(160,107,255,.5)}
+.scoreline.three{grid-template-columns:1fr 1fr 1fr; gap:12px}
+@media(max-width:640px){.scoreline.three{grid-template-columns:1fr}}
+.scorebox.guest{border-color:rgba(255,176,32,.45)}
+.scorebox.guest b{color:var(--amber)}
+.scorebox.win{box-shadow:0 0 0 1px rgba(124,255,107,.5), 0 12px 40px rgba(124,255,107,.15)}
+
+/* hero 100-dot strip */
+.dots{display:flex; flex-wrap:wrap; gap:6px; max-width:372px; margin-top:26px}
+.dots i{width:14px; height:14px; border-radius:3px; background:rgba(140,170,255,.18); animation:dotin .5s backwards}
+.dots i.on{background:var(--amber); box-shadow:0 0 10px rgba(255,176,32,.8)}
+@keyframes dotin{from{opacity:0; transform:scale(.4)}}
+.dotnote{margin-top:10px; font-size:.82rem; color:var(--dim)}
+.dotnote b{color:var(--amber)}
+/* ---------- station 1: the row ---------- */
+.rowcard{border:1px solid var(--line); border-radius:20px; padding:20px; background:linear-gradient(150deg,var(--panel2),rgba(9,14,26,.6));
+  box-shadow:0 30px 80px rgba(0,0,0,.5); position:relative; overflow:hidden}
+.rowcard::before{content:""; position:absolute; inset:-1px; border-radius:20px; padding:1px;
+  background:linear-gradient(120deg,rgba(30,227,255,.5),transparent 40%,rgba(160,107,255,.45)); -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none}
+.rowhead{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap}
+.rowhead .t{font-family:var(--f-mono); font-size:.8rem; color:var(--dim)}
+.cells{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px}
+.cell{min-width:0; border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:rgba(255,255,255,.02);
+  opacity:0; transform:translateY(10px) scale(.97); animation:pop .5s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes pop{to{opacity:1; transform:none}}
+.cell .k{display:block; font-family:var(--f-mono); font-size:.68rem; color:var(--cyan); letter-spacing:.03em}
+.cell .v{display:block; overflow-wrap:anywhere; font-size:.8rem; color:var(--ink); margin-top:2px}
+.cell.dimc .k{color:var(--dim2)}
+.cell.hot{border-color:rgba(255,176,32,.5); background:rgba(255,176,32,.07)}
+.factgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-top:18px}
+.fact{padding:14px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.02)}
+.fact b{display:block; font-family:var(--f-mono); font-size:1.3rem; color:var(--ink)}
+.fact span{color:var(--dim); font-size:.8rem}
+.two{display:grid; grid-template-columns:1.05fr .95fr; gap:34px; align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+
+/* funnel */
+.funnel{display:grid; gap:12px; margin-top:8px}
+.fstage{display:grid; grid-template-columns:96px 1fr auto; align-items:center; gap:12px}
+.fstage .lab{font-size:.85rem; color:var(--dim)}
+.fstage .lab b{display:block; color:var(--ink); font-size:.95rem}
+.track{height:38px; border-radius:10px; background:rgba(255,255,255,.035); position:relative; overflow:hidden}
+.bar{position:absolute; inset-block:0; inset-inline-start:0; width:0; border-radius:10px;
+  transition:width 1.4s cubic-bezier(.2,.7,.2,1); display:flex; align-items:center; padding-inline:12px;
+  font-family:var(--f-mono); font-size:.82rem; color:#04121a; font-weight:700; white-space:nowrap; overflow:hidden}
+.bar.b1{background:linear-gradient(90deg,#1ee3ff,#5ef0ff); box-shadow:0 0 24px rgba(30,227,255,.35)}
+.bar.b2{background:linear-gradient(90deg,#63b3ff,#8fd0ff)}
+.bar.b3{background:linear-gradient(90deg,#a06bff,#c3a0ff); box-shadow:0 0 24px rgba(160,107,255,.3)}
+.bar.b4{background:linear-gradient(90deg,#ffb020,#ffd166); box-shadow:0 0 26px rgba(255,176,32,.35)}
+.fpct{font-family:var(--f-mono); font-size:.85rem; color:var(--dim); min-width:64px; text-align:end}
+.fnote{margin-top:14px; padding:12px 14px; border-inline-start:3px solid var(--pink); background:rgba(255,45,120,.07); border-radius:0 10px 10px 0; font-size:.92rem; color:#ffd9e4}
+
+/* ---------- station 2: comparisons ---------- */
+.cmp{display:grid; gap:26px; margin-top:10px}
+.cmprow{border:1px solid var(--line); border-radius:16px; padding:16px 18px; background:linear-gradient(160deg,rgba(13,20,37,.85),rgba(9,14,26,.5))}
+.cmprow .title{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:12px; flex-wrap:wrap}
+.cmprow .title h3{margin:0; font-size:1.02rem}
+.cmprow .title .u{color:var(--dim2); font-size:.78rem; font-family:var(--f-mono)}
+.pair{display:grid; gap:9px}
+.pbar{display:grid; grid-template-columns:150px 1fr; align-items:center; gap:10px}
+.pbar .who{font-size:.8rem; color:var(--dim)}
+.pbar .who b{display:block; font-family:var(--f-mono); font-size:.95rem}
+.pbar .line{height:26px; border-radius:8px; background:rgba(255,255,255,.035); position:relative; overflow:hidden}
+.pbar .fill{position:absolute; inset-block:0; inset-inline-start:0; width:0; border-radius:8px; transition:width 1.5s cubic-bezier(.2,.7,.2,1)}
+.pbar.cert .fill{background:linear-gradient(90deg,var(--lime),#c8ffb0); box-shadow:0 0 22px rgba(124,255,107,.3)}
+.pbar.nocert .fill{background:linear-gradient(90deg,#2b3a5c,#3d527d)}
+.pbar .val{position:absolute; inset-block:0; display:flex; align-items:center; padding-inline:10px; font-family:var(--f-mono); font-size:.8rem; color:#04120a; font-weight:700}
+.pbar.nocert .val{color:#c9d6ef}
+.pbar .val.out{inset-inline-start:auto; inset-inline-end:8px; color:var(--ink)}
+.verdict{margin-top:26px; padding:20px; border-radius:16px; border:1px solid rgba(124,255,107,.3); background:rgba(124,255,107,.06); font-size:clamp(1rem,1.5vw,1.18rem)}
+
+/* ---------- station 3: models ---------- */
+.models{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:8px}
+@media(max-width:900px){.models{grid-template-columns:1fr}}
+.mcard{border:1px solid var(--line); border-radius:20px; padding:22px; background:linear-gradient(165deg,var(--panel2),rgba(9,14,26,.55)); position:relative; overflow:hidden}
+.mcard.a{opacity:.92}
+.mcard.b{border-color:rgba(124,255,107,.35); box-shadow:0 0 60px rgba(124,255,107,.1)}
+.mcard .hd{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px}
+.mcard .hd .name{font-size:1.15rem; font-weight:700}
+.mcard .feats{display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 18px}
+.chip{font-family:var(--f-mono); font-size:.72rem; padding:4px 8px; border-radius:7px; border:1px solid var(--line); color:var(--dim); background:rgba(255,255,255,.03)}
+.mcard.b .chip{border-color:rgba(124,255,107,.28); color:#d6ffcb}
+.gauge{display:flex; align-items:center; gap:18px}
+.gauge svg{flex:0 0 auto}
+.gauge .gtxt b{display:block; font-family:var(--f-mono); font-size:1.9rem; line-height:1}
+.gauge .gtxt span{color:var(--dim); font-size:.82rem}
+.ring{fill:none; stroke:rgba(255,255,255,.08); stroke-width:9}
+.ringv{fill:none; stroke-width:9; stroke-linecap:round; transition:stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1); transform:rotate(-90deg); transform-origin:50% 50%}
+.mcard.a .ringv{stroke:var(--amber)}
+.mcard.b .ringv{stroke:var(--lime); filter:drop-shadow(0 0 8px rgba(124,255,107,.6))}
+.honest{margin-top:26px; border:1px solid rgba(255,176,32,.35); background:rgba(255,176,32,.07); border-radius:16px; padding:18px 20px}
+.honest h4{margin:0 0 8px; color:var(--amber); font-size:1rem}
+.honest p{margin:0; color:#ffe6bd; font-size:.95rem}
+.mnum{display:flex; gap:22px; margin-top:16px; flex-wrap:wrap}
+.mnum div{font-size:.8rem; color:var(--dim)}
+.mnum b{display:block; font-family:var(--f-mono); font-size:1.05rem; color:var(--ink)}
+
+
+/* ---------- station 4: the game ---------- */
+#game{background:linear-gradient(180deg,transparent,rgba(160,107,255,.05),transparent)}
+.hud{position:sticky; top:56px; z-index:20; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:12px 16px; border:1px solid var(--line); border-radius:16px; background:rgba(8,12,22,.9); backdrop-filter:blur(12px); margin-bottom:18px}
+.hud .pill{display:flex; align-items:baseline; gap:7px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.03)}
+.hud .pill b{font-family:var(--f-mono); font-size:1.05rem; color:var(--cyan)}
+.hud .pill.s b{color:var(--lime)} .hud .pill.r b{color:var(--amber)}
+.hud .pill span{font-size:.76rem; color:var(--dim)}
+.hud .spacer{flex:1}
+.btn{appearance:none; border:0; cursor:pointer; font-family:var(--f-ar); font-weight:700; font-size:.92rem;
+  padding:11px 20px; border-radius:12px; color:#04121a; background:linear-gradient(100deg,var(--cyan),#7fe9ff);
+  box-shadow:0 10px 30px rgba(30,227,255,.28); transition:transform .18s, box-shadow .18s, opacity .2s}
+.btn:hover{transform:translateY(-2px); box-shadow:0 14px 36px rgba(30,227,255,.4)}
+.btn:disabled{opacity:.4; cursor:not-allowed; transform:none; box-shadow:none}
+.btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--line); box-shadow:none}
+.btn.lock{background:linear-gradient(100deg,var(--lime),#b6ff9f); box-shadow:0 10px 30px rgba(124,255,107,.25)}
+.btn.small{padding:7px 12px; font-size:.78rem; border-radius:9px}
+.cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)} .hud{position:static}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+.card{position:relative; border:1px solid var(--line); border-radius:16px; padding:14px; background:linear-gradient(165deg,var(--panel2),rgba(9,14,26,.7));
+  display:flex; flex-direction:column; gap:9px; transition:transform .2s, border-color .2s, box-shadow .2s; min-height:210px; overflow:hidden}
+.card:hover{transform:translateY(-3px); border-color:rgba(30,227,255,.4)}
+.card.picked{border-color:var(--cyan); box-shadow:0 0 0 1px var(--cyan), 0 12px 40px rgba(30,227,255,.22); transform:translateY(-4px)}
+.card.picked::after{content:"في الفريق"; position:absolute; top:10px; inset-inline-end:10px; font-size:.68rem; font-family:var(--f-ar);
+  background:var(--cyan); color:#04121a; padding:2px 8px; border-radius:999px; font-weight:700}
+.card.wasmodel{border-color:rgba(160,107,255,.6)}
+.card .ctop{display:flex; align-items:center; gap:8px; font-size:.86rem}
+.card .cdot{width:9px;height:9px;border-radius:50%;background:linear-gradient(140deg,var(--cyan),var(--violet));box-shadow:0 0 10px rgba(30,227,255,.5)}
+.card .cert{position:static; align-self:flex-start}
+.card .cname{font-weight:700; font-size:.9rem}
+.card .meta{display:grid; gap:3px; font-size:.78rem; color:var(--dim)}
+.card .meta i{font-style:normal; color:var(--dim2)}
+.card .course{margin-top:auto; font-family:var(--f-mono); font-size:.74rem; color:var(--violet); direction:ltr; text-align:left}
+.card .eng{border-top:1px dashed var(--line); padding-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; font-size:.74rem}
+.card .eng div{display:flex; justify-content:flex-start; gap:6px; color:var(--dim)}
+.card .eng b{font-family:var(--f-mono); color:var(--ink); font-weight:700}
+.card .eng.hidden .v{color:transparent; text-shadow:0 0 10px rgba(255,255,255,.35)}
+.card .revealbtn{margin-top:6px}
+.card .cert{position:static; align-self:flex-start; font-size:.72rem; font-weight:700; padding:2px 8px; border-radius:999px}
+.cert.yes{background:rgba(124,255,107,.15); color:var(--lime); border:1px solid rgba(124,255,107,.5)}
+.cert.no{background:rgba(255,45,120,.12); color:#ff9bbd; border:1px solid rgba(255,45,120,.35)}
+.card .hit{position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 50% 0,rgba(124,255,107,.16),transparent 65%)}
+.result{margin-top:22px; border:1px solid var(--line); border-radius:20px; padding:22px; background:linear-gradient(165deg,rgba(13,20,37,.95),rgba(9,14,26,.7)); display:none}
+.result.show{display:block; animation:pop .5s ease}
+.scoreline{display:grid; grid-template-columns:1fr auto 1fr; gap:18px; align-items:center; margin-bottom:18px}
+@media(max-width:640px){.scoreline{grid-template-columns:1fr; text-align:center}}
+.scorebox{padding:16px; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.03)}
+.scorebox.you{border-color:rgba(30,227,255,.45)}
+.scorebox.model{border-color:rgba(160,107,255,.45)}
+.scorebox span{display:block; font-size:.8rem; color:var(--dim)}
+.scorebox b{font-family:var(--f-mono); font-size:2.2rem; line-height:1.1}
+.scorebox.you b{color:var(--cyan)} .scorebox.model b{color:var(--violet)}
+.scorebox small{color:var(--dim2); font-size:.72rem}
+.vs{font-family:var(--f-mono); color:var(--dim2); font-size:1.1rem}
+.rmsg{padding:16px 18px; border-radius:14px; background:rgba(255,45,120,.08); border:1px solid rgba(255,45,120,.3); font-size:1.02rem}
+.rmsg.win{background:rgba(124,255,107,.08); border-color:rgba(124,255,107,.35)}
+.rmsg b{color:var(--amber)}
+.legend{display:flex; gap:16px; flex-wrap:wrap; color:var(--dim2); font-size:.76rem; margin-top:14px}
+
+/* ---------- closing ---------- */
+#close{text-align:center; padding-bottom:80px}
+.take{font-size:clamp(1.5rem,4.4vw,3.2rem); line-height:1.35; font-weight:800; letter-spacing:-.01em; margin:0 auto 18px; max-width:20ch}
+.take em{font-style:normal; color:var(--cyan); text-shadow:0 0 40px rgba(30,227,255,.5)}
+.take .hl{background:linear-gradient(100deg,var(--amber),var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.credits{margin-top:34px; display:grid; gap:6px; color:var(--dim); font-size:.9rem}
+.credits b{color:var(--ink)}
+.src{margin-top:26px; font-size:.78rem; color:var(--dim2); font-family:var(--f-mono); direction:ltr}
+.footerline{margin-top:28px; height:1px; background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.tiny{color:var(--dim2); font-size:.72rem; margin-top:16px}
+@media(max-width:640px){
+  .brand span:last-child{display:none}
+  .topbar .inner{gap:8px}
+  section{padding:clamp(48px,7vh,80px) 0}
+  .lead{font-size:.95rem}
+  .navlinks a{padding:6px 8px; font-size:.74rem}
+  .fstage{grid-template-columns:72px 1fr auto}
+  .pbar{grid-template-columns:110px 1fr}
+  .cells{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important; transition-duration:.001s !important}
+  html{scroll-behavior:auto}
+}
+
+.tag.mut{opacity:.5}
+
+/* ---------- match bar (running total across rounds) ---------- */
+.matchbar{flex-basis:100%; display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  padding:9px 14px; border-radius:12px; border:1px solid rgba(30,227,255,.22);
+  background:linear-gradient(100deg, rgba(30,227,255,.09), rgba(160,107,255,.09)); font-size:.86rem}
+.matchbar .mround{color:var(--dim); font-size:.8rem; font-weight:600}
+.matchbar .mround b{font-family:var(--f-mono); color:var(--ink); font-size:.95rem}
+.matchbar .mtotals{display:flex; align-items:baseline; gap:7px; font-family:var(--f-mono)}
+.matchbar .mtotals i{font-family:var(--f-ar); font-style:normal; font-weight:700; color:var(--dim); font-size:.82rem; margin-inline-end:2px}
+.matchbar .mtotals b{font-size:1.25rem; line-height:1}
+.matchbar .mg{color:var(--amber)} .matchbar .mm{color:var(--violet)}
+.matchbar .d{color:var(--dim2)}
+.matchbar .mtarget{margin-inline-start:auto; color:var(--dim); font-size:.78rem; font-weight:600}
+.matchbar .mnote{color:var(--pink); font-size:.78rem; font-weight:700}
+.matchbar.done{border-color:rgba(124,255,107,.45); background:linear-gradient(100deg, rgba(124,255,107,.12), rgba(160,107,255,.08))}
+@media(max-width:640px){.matchbar{gap:10px} .matchbar .mtarget{margin-inline-start:0; flex-basis:100%}}
+
+/* ---------- winner screen ---------- */
+.winner{display:none; margin-top:22px; padding:30px 24px; border-radius:20px; text-align:center;
+  border:1px solid rgba(124,255,107,.4); background:radial-gradient(120% 140% at 25% 0%, rgba(124,255,107,.16), rgba(255,255,255,.02))}
+.winner.show{display:block; animation:cardin .5s cubic-bezier(.2,.7,.2,1) both}
+.winner .wtitle{font-size:clamp(1.35rem,3vw,2.1rem); font-weight:800; letter-spacing:-.01em}
+.winner .wtitle.g{color:var(--amber)} .winner .wtitle.m{color:var(--violet)}
+.winner .wscore{display:flex; align-items:center; justify-content:center; gap:14px; margin:14px 0 6px; font-family:var(--f-mono); font-size:clamp(2rem,5vw,3rem); font-weight:700}
+.winner .wscore .g{color:var(--amber)} .winner .wscore .m{color:var(--violet)} .winner .wscore .d{color:var(--dim2); font-size:.6em}
+.winner .wline{color:var(--dim); font-size:.92rem; margin-bottom:18px}
+
+[hidden]{display:none !important}
+
+/* ---------- inline code chips ---------- */
+code{font-family:var(--f-mono); font-size:.88em; padding:.12em .4em; border-radius:6px; letter-spacing:0;
+  background:rgba(255,255,255,.08); border:1px solid var(--line); color:var(--ink); white-space:nowrap}
+.cell .k{display:inline-block; padding:.1em .35em; border-radius:5px; background:rgba(30,227,255,.09);
+  border:1px solid rgba(30,227,255,.22); margin-bottom:3px}
+.cell.dimc .k{background:rgba(255,255,255,.05); border-color:var(--line)}
+
+/* ---------- setup panel (names before the match) ---------- */
+.setup{padding:24px; border-radius:18px; border:1px solid rgba(30,227,255,.25);
+  background:linear-gradient(120deg, rgba(30,227,255,.07), rgba(160,107,255,.07))}
+.setup .stitle{font-size:clamp(1.15rem,2.2vw,1.5rem); font-weight:800; margin-bottom:6px}
+.setup .snote{color:var(--dim); font-size:.9rem; margin-bottom:18px; max-width:62ch}
+.setup .srow{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px}
+.setup .sf{display:flex; flex-direction:column; gap:7px; flex:1 1 220px; max-width:340px}
+.setup .sf span{font-size:.82rem; color:var(--dim); font-weight:700}
+.setup .sf input{font-family:var(--f-ar); font-size:1rem; font-weight:600; color:var(--ink);
+  background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:11px; padding:11px 13px; outline:none; transition:.2s}
+.setup .sf input:focus{border-color:var(--cyan); box-shadow:0 0 0 3px rgba(30,227,255,.14)}
+.btn.big{padding:14px 28px; font-size:1.02rem}
+
+/* ---------- full-screen win celebration ---------- */
+.celebrate{position:fixed; inset:0; z-index:120; display:none; align-items:center; justify-content:center; padding:24px;
+  background:radial-gradient(120% 100% at 50% 0%, rgba(6,10,24,.92), rgba(6,10,24,.98)); backdrop-filter:blur(6px)}
+.celebrate.show{display:flex; animation:celfade .35s ease both}
+@keyframes celfade{from{opacity:0}to{opacity:1}}
+.celebrate .cbox{position:relative; z-index:2; text-align:center; max-width:760px; width:100%}
+.celebrate .clabel{font-family:var(--f-mono); font-size:.82rem; letter-spacing:.18em; text-transform:uppercase; color:var(--cyan); margin-bottom:10px}
+.celebrate .cname{font-size:clamp(1.8rem,5.2vw,3.4rem); font-weight:900; line-height:1.1; letter-spacing:-.02em; animation:celpop .6s cubic-bezier(.2,.8,.2,1) both}
+.celebrate .cname.g{color:var(--amber)} .celebrate .cname.m{color:var(--violet)}
+@keyframes celpop{0%{opacity:0; transform:scale(.8) translateY(14px)}100%{opacity:1; transform:none}}
+.celebrate .cscore{display:flex; align-items:center; justify-content:center; gap:16px; margin:18px 0 6px;
+  font-family:var(--f-mono); font-size:clamp(2.2rem,7vw,4rem); font-weight:800}
+.celebrate .cscore .g{color:var(--amber)} .celebrate .cscore .m{color:var(--violet)} .celebrate .cscore .d{color:var(--dim2); font-size:.5em}
+.celebrate .cline{color:var(--dim); font-size:1rem; margin-bottom:26px}
+.celebrate .clink{margin-top:16px; display:inline-block; background:none; border:0; cursor:pointer; color:var(--dim);
+  font-family:var(--f-ar); font-size:.86rem; text-decoration:underline; text-underline-offset:3px}
+.celebrate .clink:hover{color:var(--ink)}
+.confetti{position:absolute; inset:0; overflow:hidden; pointer-events:none}
+.confetti i{position:absolute; top:-8%; display:block; border-radius:2px; opacity:.95; animation-name:conffall; animation-timing-function:linear; animation-iteration-count:1; animation-fill-mode:forwards}
+@keyframes conffall{0%{transform:translateY(-10vh) rotate(0)}100%{transform:translateY(112vh) rotate(540deg); opacity:.85}}
+@media(max-width:640px){.celebrate .cbox{padding:0 6px}}
+
+/* three-way match bar + turn pills */
+.matchbar .mtotals .mg2{color:var(--pink)}
+.matchbar .mtotals .sep{color:var(--dim2); font-size:.9rem}
+.matchbar .mtotals i{max-width:11ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.hud .pill.t b{color:var(--lime); font-family:var(--f-ar); font-size:.92rem; max-width:16ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.turnbtns{display:flex; gap:12px; flex-wrap:wrap; margin-top:18px}
+.turnbtns .btn{background:linear-gradient(100deg,var(--cyan),#9df); color:#04121a}
+.turnbtns #btn-final{background:linear-gradient(100deg,var(--lime),#b6ff9f)}
+.winner .wscore .g2{color:var(--pink)}
+.winner .wtitle.tie{color:var(--dim)}
+.celebrate .ctotals{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:22px 0 10px}
+.celebrate .ct{min-width:150px; padding:14px 18px; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.04)}
+.celebrate .ct span{display:block; font-size:.82rem; color:var(--dim); margin-bottom:4px; max-width:16ch; margin-inline:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.celebrate .ct b{font-family:var(--f-mono); font-size:clamp(1.8rem,4.5vw,2.6rem); line-height:1}
+.celebrate .ct.g b{color:var(--amber)} .celebrate .ct.g2 b{color:var(--pink)} .celebrate .ct.m b{color:var(--violet)}
+.celebrate .cname.tie{color:var(--dim)}
+
+/* team block in the closing section */
+.team{max-width:820px; margin:0 auto 26px; padding:20px 22px; border-radius:16px; border:1px solid var(--line);
+  background:rgba(255,255,255,.03); text-align:center}
+.team .tlabel{font-family:var(--f-mono); font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:var(--cyan); margin-bottom:10px}
+.team .tnames{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:12px}
+.team .tnames span{font-size:.9rem; font-weight:700; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.04)}
+.team .tline{font-size:.88rem; color:var(--dim)}
+
+.celebrate .cacc{margin:6px 0 10px; font-family:var(--f-ar); font-size:clamp(.95rem,2.2vw,1.15rem); font-weight:700;
+  color:var(--ink); background:rgba(255,45,120,.10); border:1px solid rgba(255,45,120,.35); border-radius:12px; padding:10px 14px; display:inline-block}
+.winner .wacc{margin:8px 0 6px; font-weight:700; color:var(--pink); font-size:.95rem}
+
+</style>
+<style>
+/* ================= controls (theme + language) ================= */
+.controls{display:flex; gap:6px; align-items:center; margin-inline-start:10px; flex:0 0 auto}
+.ctrl{appearance:none; cursor:pointer; border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--ink);
+  font-family:var(--f-ar); font-size:.78rem; font-weight:700; padding:7px 10px; border-radius:10px;
+  display:inline-flex; align-items:center; gap:6px; transition:.2s; white-space:nowrap}
+.ctrl:hover{border-color:var(--cyan); color:var(--cyan)}
+.ctrl .ico{font-size:.95rem; line-height:1}
+@media(max-width:640px){.controls{margin-inline-start:4px} .ctrl{padding:6px 8px; font-size:.72rem} .ctrl span.lbl{display:none}}
+
+/* ================= light theme ================= */
+[data-theme="light"]{
+  --bg:#f4f1ea; --bg2:#ffffff; --panel:#ffffff; --panel2:#ffffff;
+  --line:rgba(16,26,54,.14); --ink:#0d1526; --dim:#49546b; --dim2:#7d8798;
+  --cyan:#0b6f86; --amber:#a75a06; --pink:#b3123f; --lime:#3c7a1e; --violet:#5b21b6;
+}
+[data-theme="light"] body{background:#f4f1ea; color:var(--ink)}
+[data-theme="light"] body::before{
+  background:
+    radial-gradient(900px 600px at 85% -10%, rgba(11,111,134,.10), transparent 60%),
+    radial-gradient(800px 700px at 5% 20%, rgba(91,33,182,.08), transparent 60%),
+    radial-gradient(700px 600px at 50% 110%, rgba(179,18,63,.07), transparent 60%);
+}
+[data-theme="light"] .topbar{background:linear-gradient(180deg, rgba(244,241,234,.97), rgba(244,241,234,.72)); border-bottom:1px solid rgba(16,26,54,.1)}
+[data-theme="light"] .ctrl{background:#fff}
+[data-theme="light"] .navlinks a:hover{background:rgba(13,21,38,.06)}
+[data-theme="light"] .navlinks a.on{color:#fff; background:var(--cyan); border-color:var(--cyan)}
+[data-theme="light"] .kpi,[data-theme="light"] .fact,[data-theme="light"] .rowcard,
+[data-theme="light"] .cmprow,[data-theme="light"] .mcard,[data-theme="light"] .card,
+[data-theme="light"] .result,[data-theme="light"] .scorebox,[data-theme="light"] .hud{
+  background:#fff; box-shadow:0 10px 28px rgba(16,26,54,.07)
+}
+[data-theme="light"] .hud{background:rgba(255,255,255,.94)}
+[data-theme="light"] .cell{background:#faf9f6}
+[data-theme="light"] .track,[data-theme="light"] .pbar .line{background:rgba(13,21,38,.07)}
+[data-theme="light"] .bar{color:#fff}
+[data-theme="light"] .bar.b1{background:linear-gradient(90deg,#0b6f86,#1997b4)}
+[data-theme="light"] .bar.b2{background:linear-gradient(90deg,#2f6fb3,#5a9bd8)}
+[data-theme="light"] .bar.b3{background:linear-gradient(90deg,#5b21b6,#8b5cf6)}
+[data-theme="light"] .bar.b4{background:linear-gradient(90deg,#a75a06,#d97706)}
+[data-theme="light"] .pbar.cert .fill{background:linear-gradient(90deg,#3c7a1e,#6aa83a)}
+[data-theme="light"] .pbar.nocert .fill{background:linear-gradient(90deg,#c3c8d4,#a9b1c2)}
+[data-theme="light"] .pbar .val{color:#fff}
+[data-theme="light"] .pbar.nocert .val{color:#2c3547}
+[data-theme="light"] .kpi::after{background:radial-gradient(120px 60px at 100% 0,rgba(11,111,134,.10),transparent 70%)}
+[data-theme="light"] .rowcard::before{background:linear-gradient(120deg,rgba(11,111,134,.35),transparent 40%,rgba(91,33,182,.28))}
+[data-theme="light"] .mcard.b{box-shadow:0 10px 28px rgba(16,26,54,.07), 0 0 0 1px rgba(60,122,30,.18)}
+[data-theme="light"] .mcard.b .ringv{filter:none}
+[data-theme="light"] .card.picked,[data-theme="light"] .card.inYou{box-shadow:inset 0 0 0 2px rgba(11,111,134,.55), 0 10px 26px rgba(11,111,134,.16)}
+[data-theme="light"] .btn{color:#fff; background:linear-gradient(100deg,#0b6f86,#1997b4); box-shadow:0 8px 22px rgba(11,111,134,.22)}
+[data-theme="light"] .btn.lock{background:linear-gradient(100deg,#3c7a1e,#5f9a34); color:#fff}
+[data-theme="light"] .btn.ghost{background:#fff; color:var(--ink)}
+[data-theme="light"] .tag{background:rgba(13,21,38,.04)}
+[data-theme="light"] .honest{background:#fff8ec; border-color:rgba(167,90,6,.3)}
+[data-theme="light"] .honest p{color:#5b3a10}
+[data-theme="light"] .honest h4{color:#8a4a05}
+[data-theme="light"] .fnote{background:#fdeef2; color:#7c1030}
+[data-theme="light"] .verdict{background:#f2f8ea; border-color:rgba(60,122,30,.3)}
+[data-theme="light"] .rmsg{background:#fdeef2; border-color:rgba(179,18,63,.25); color:#5d0f26}
+[data-theme="light"] .rmsg.win{background:#f1f9e9; border-color:rgba(60,122,30,.3); color:#25460f}
+[data-theme="light"] .card .eng.hidden .v{text-shadow:none; color:transparent}
+[data-theme="light"] .dots i{background:rgba(13,21,38,.16)}
+[data-theme="light"] .dots i.on{background:var(--amber)}
+[data-theme="light"] .take em{text-shadow:none}
+[data-theme="light"] .scrollhint i{border-color:rgba(13,21,38,.25)}
+
+[data-theme="light"] #hero h1 .big{background-image:linear-gradient(100deg,#0b6f86 0%,#3b2ea8 55%,#b3123f 100%); filter:none}
+[data-theme="light"] .take .hl{background-image:linear-gradient(100deg,#a75a06,#b3123f)}
+[data-theme="light"] .take em{color:#0b6f86}
+[data-theme="light"] .card .cert.no{color:#8a1030}
+[data-theme="light"] .card .cert.yes{color:#2f6116}
+[data-theme="light"] .bdg.guest{color:#2a1a00}
+[data-theme="light"] .mcard.b .chip{color:#2f6116; border-color:rgba(60,122,30,.35); background:rgba(60,122,30,.05)}
+[data-theme="light"] .chip{color:#3c465c; background:rgba(13,21,38,.03)}
+[data-theme="light"] .mcard .hd .tag.warn{color:#8a4a05}
+[data-theme="light"] .fstage .lab b{color:#0d1526}
+
+/* theme icon: sun shown in dark (click for light), moon in light */
+.ctrl .ico{display:inline-flex; align-items:center}
+.ctrl .ic-moon{display:none}
+[data-theme="light"] .ctrl .ic-sun{display:none}
+[data-theme="light"] .ctrl .ic-moon{display:inline}
+
+[data-theme="light"] .matchbar{background:linear-gradient(100deg, rgba(11,111,134,.07), rgba(91,33,182,.07)); border-color:rgba(11,111,134,.25)}
+[data-theme="light"] .matchbar.done{background:linear-gradient(100deg, rgba(60,122,30,.10), rgba(91,33,182,.06)); border-color:rgba(60,122,30,.4)}
+[data-theme="light"] .winner{background:radial-gradient(120% 140% at 25% 0%, rgba(60,122,30,.13), rgba(255,255,255,.6)); border-color:rgba(60,122,30,.35)}
+
+[data-theme="light"] code{background:rgba(16,26,54,.07); border-color:rgba(16,26,54,.16)}
+[data-theme="light"] .cell .k{background:rgba(11,111,134,.10); border-color:rgba(11,111,134,.25)}
+[data-theme="light"] .setup{background:linear-gradient(120deg, rgba(11,111,134,.07), rgba(91,33,182,.06)); border-color:rgba(11,111,134,.25)}
+[data-theme="light"] .setup .sf input{background:#fff; border-color:rgba(16,26,54,.18)}
+[data-theme="light"] .celebrate{background:radial-gradient(120% 100% at 50% 0%, rgba(244,241,234,.96), rgba(244,241,234,.99))}
+
+[data-theme="light"] .celebrate .ct{background:rgba(255,255,255,.75); border-color:rgba(16,26,54,.14)}
+
+[data-theme="light"] .team{background:rgba(255,255,255,.7)}
+[data-theme="light"] .team .tnames span{background:#fff}
+
+[data-theme="light"] .celebrate .cacc{background:rgba(179,18,63,.07); border-color:rgba(179,18,63,.3)}
+
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="inner">
+    <div class="brand"><span class="dot"></span><span data-i18n="brand"></span></div>
+    <nav class="navlinks">
+      <a href="#hero" data-nav="hero" data-i18n="nav.start"></a>
+      <a href="#data" data-nav="data" data-i18n="nav.data"></a>
+      <a href="#who" data-nav="who" data-i18n="nav.who"></a>
+      <a href="#models" data-nav="models" data-i18n="nav.models"></a>
+      <a href="#game" data-nav="game" data-i18n="nav.game"></a>
+      <a href="#close" data-nav="close" data-i18n="nav.close"></a>
+    </nav>
+    <div class="controls">
+      <button class="ctrl" id="themeBtn" type="button"><span class="ico" id="themeIco"><svg class="ic-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg><svg class="ic-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span><span class="lbl" data-i18n="ctrl.theme"></span></button>
+      <button class="ctrl" id="langBtn" type="button"><span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg></span><span class="lbl" id="langLbl">EN</span></button>
+    </div>
+  </div>
+  <div class="progress"><i id="progressbar"></i></div>
+</div>
+
+<main>
+<section id="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker" data-i18n="hero.kicker"></span>
+      <h1>
+        <span class="line" data-i18n="hero.h1a"></span>
+        <span class="line"><span class="big" data-i18n="hero.h1b"></span></span>
+        <span class="line" data-i18n="hero.h1c"></span>
+      </h1>
+      <p class="sub" data-i18n="hero.sub"></p>
+      <div class="kpis">
+        <div class="kpi c1"><b class="num" data-count="641138">0</b><span data-i18n="hero.k1"></span></div>
+        <div class="kpi c2"><b class="num" data-count="476532">0</b><span data-i18n="hero.k2"></span></div>
+        <div class="kpi c3"><b class="num" data-count="17687">0</b><span data-i18n="hero.k3"></span></div>
+        <div class="kpi c4"><b class="num" data-count="2.76" data-suffix="%" data-dec="2">0</b><span data-i18n="hero.k4"></span></div>
+      </div>
+      <div class="dots" id="dots"></div>
+      <div class="dotnote" data-i18n="hero.dotnote"></div>
+      <div class="scrollhint"><i></i><span data-i18n="hero.scroll"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker" data-i18n="data.kicker"></span>
+      <h2 data-i18n="data.h2"></h2>
+      <p class="lead" data-i18n="data.lead"></p>
+    </div>
+    <div class="two">
+      <div class="rowcard reveal">
+        <div class="rowhead">
+          <span class="t">row #41,233 · <code class="ltr">Courses.csv</code></span>
+          <span class="tag" data-i18n="data.cols"></span>
+        </div>
+        <div class="cells" id="rowcells"></div>
+        <div class="rowhead" style="margin:14px 0 0"><span class="t" data-i18n="data.rowfoot"></span></div>
+      </div>
+      <div class="reveal">
+        <div class="factgrid">
+          <div class="fact"><b class="num">641,138</b><span data-i18n="fact.rows"></span></div>
+          <div class="fact"><b class="num">476,532</b><span data-i18n="fact.students"></span></div>
+          <div class="fact"><b class="num">22</b><span data-i18n="fact.cols"></span></div>
+          <div class="fact"><b class="num">13</b><span data-i18n="fact.courses"></span></div>
+          <div class="fact"><b class="num">16</b><span data-i18n="fact.runs"></span></div>
+          <div class="fact"><b class="num">2012–2013</b><span data-i18n="fact.period"></span></div>
+        </div>
+        <h3 style="margin:26px 0 12px; font-size:1.05rem" data-i18n="funnel.title"></h3>
+        <div class="funnel" id="funnel"></div>
+        <div class="fnote" data-i18n="funnel.note"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="who">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker" data-i18n="who.kicker"></span>
+      <h2 data-i18n="who.h2"></h2>
+      <p class="lead" data-i18n="who.lead"></p>
+    </div>
+    <div class="cmp" id="cmp"></div>
+    <div class="verdict reveal" id="verdict" data-i18n="who.verdict"></div>
+  </div>
+</section>
+
+<section id="models">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker" data-i18n="models.kicker"></span>
+      <h2 data-i18n="models.h2"></h2>
+      <p class="lead" data-i18n="models.lead"></p>
+    </div>
+    <div class="models" id="models-grid"></div>
+    <div class="honest reveal">
+      <h4 data-i18n="models.honestT"></h4>
+      <p data-i18n="models.honestP"></p>
+    </div>
+    <div class="mnum reveal" id="model-nums"></div>
+  </div>
+</section>
+
+<section id="game">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker" data-i18n="game.kicker"></span>
+      <h2 data-i18n="game.h2"></h2>
+      <p class="lead" data-i18n="game.lead"></p>
+    </div>
+    <div id="pool-ph"></div>
+    <div class="setup" id="setup">
+      <div class="stitle" data-i18n="setup.title"></div>
+      <div class="snote" data-i18n="setup.note"></div>
+      <div class="srow">
+        <label class="sf"><span data-i18n="setup.you"></span><input id="name-a" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
+        <label class="sf"><span data-i18n="setup.co"></span><input id="name-b" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <button class="btn" id="btn-start" type="button" data-i18n="setup.start"></button>
+    </div>
+    <div class="hud" id="hud">
+      <div class="matchbar" id="matchbar">
+        <span class="mround"><span data-i18n="match.turn"></span> <b id="match-turn">1</b></span>
+        <span class="mtotals">
+          <i id="lbl-p1">اللاعب ١</i><b class="mg" id="tot-p1">0</b>
+          <span class="sep">·</span>
+          <i id="lbl-p2">اللاعب ٢</i><b class="mg2" id="tot-p2">0</b>
+        </span>
+        <span class="mtarget" id="match-target"></span>
+      </div>
+      <div class="pill"><b id="hud-picks">0/4</b><span data-i18n="hud.picks"></span></div>
+      <div class="pill t"><b id="hud-turn">—</b><span data-i18n="hud.turn"></span></div>
+      <div class="spacer"></div>
+      <button class="btn lock" id="btn-lock" disabled data-i18n="btn.lock"></button>
+      <button class="btn ghost small" id="btn-new" data-i18n="btn.new"></button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="result" id="result"></div>
+    <div class="turnbtns" id="turnbtns">
+      <button class="btn" id="btn-next" type="button" hidden data-i18n="btn.nextturn"></button>
+      <button class="btn" id="btn-final" type="button" hidden data-i18n="btn.final"></button>
+    </div>
+    <div class="winner" id="winner"></div>
+  </div>
+</section>
+
+<section id="close">
+  <div class="wrap">
+    <p class="take reveal"><span data-i18n="close.t1"></span><br><span data-i18n="close.t2"></span></p>
+    <div class="team reveal">
+      <div class="tlabel" data-i18n="team.label"></div>
+      <div class="tnames"><span>يوسف حمدي</span><span>محمود بدران</span><span>يوأنس جرجس</span><span>علياء خالد</span><span>شهد محمد</span><span>مريم عبد الحي</span></div>
+      <div class="tline" data-i18n="team.site"></div>
+    </div>
+    <div class="credits reveal">
+            <div class="ltr" style="direction:ltr" data-i18n="close.course"></div>
+      <div data-i18n="close.dataset"></div>
+    </div>
+    <div class="src" data-i18n="close.src"></div>
+    <div class="footerline"></div>
+    <div class="tiny" data-i18n="close.tiny"></div>
+  </div>
+</section>
+</main>
+
+<div class="celebrate" id="celebrate" aria-hidden="true">
+  <div class="confetti" id="confetti"></div>
+  <div class="cbox">
+    <div class="clabel" data-i18n="win.label"></div>
+    <div class="cname" id="win-name"></div>
+    <div class="ctotals" id="win-totals"></div>
+    <div class="cacc" id="win-acc"></div>
+    <div class="cline" id="win-line"></div>
+    <button class="btn big" id="btn-newmatch2" type="button" data-i18n="match.newmatch"></button>
+    <button class="clink" id="btn-closematch" type="button" data-i18n="win.close"></button>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   STUDENT POOL — the 12 cards are drawn from here.
+   300 طالب حقيقي من الـclassification test split (60 خدوا شهادة، 240 لأ).
+   كل الكروت split: "test" — الموديل اتدرّب على train بس.
+   certified = الحقيقة من الداتا نفسها، مش ناتج الموديل.
+   pA = احتمال الشهادة من بيانات التسجيل بس.
+   pB = احتمال الشهادة بعد ما يشوف التفاعل (الموديل بياخد أعلى ٥ بيه).
+   كل جولة: ٤ أو ٥ certified + الباقي من غير شهادة.
+   ========================================================================= */
+window.STUDENT_POOL = {
+  placeholder: false,
+  source: "classification test split — 300 students, 60 certified",
+  students: [{"id":"MHxPC130005751|MITx/6.00x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1992,"gender":"m","course":"6.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":7,"certified":0,"pA":0.423586,"pB":0.015364},{"id":"MHxPC130012909|MITx/6.00x/2013_Spring","split":"test","country":"Unknown/Other","loe":"Secondary","yob":1986,"gender":"m","course":"6.00x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.071107,"pB":0.007733},{"id":"MHxPC130014335|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Less than Secondary","yob":1997,"gender":"m","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.295862,"pB":0.007314},{"id":"MHxPC130014746|MITx/3.091x/2012_Fall","split":"test","country":"United States","loe":"Bachelor's","yob":1980,"gender":"f","course":"3.091x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.481882,"pB":0.010565},{"id":"MHxPC130018279|MITx/6.00x/2012_Fall","split":"test","country":"United States","loe":"Bachelor's","yob":1984,"gender":"m","course":"6.00x","ndays":9,"nchapters":3,"nplay":55,"nevents":546,"certified":0,"pA":0.378635,"pB":0.026991},{"id":"MHxPC130018972|HarvardX/ER22x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1983,"gender":"f","course":"ER22x","ndays":1,"nchapters":1,"nplay":0,"nevents":15,"certified":0,"pA":0.580908,"pB":0.111103},{"id":"MHxPC130019682|MITx/3.091x/2012_Fall","split":"test","country":"India","loe":"Secondary","yob":1993,"gender":"m","course":"3.091x","ndays":2,"nchapters":0,"nplay":0,"nevents":4,"certified":0,"pA":0.618747,"pB":0.018284},{"id":"MHxPC130020772|MITx/6.002x/2012_Fall","split":"test","country":"India","loe":"Bachelor's","yob":1994,"gender":"m","course":"6.002x","ndays":3,"nchapters":0,"nplay":0,"nevents":9,"certified":0,"pA":0.530597,"pB":0.013616},{"id":"MHxPC130023082|MITx/6.00x/2012_Fall","split":"test","country":"Poland","loe":"Master's","yob":1985,"gender":"m","course":"6.00x","ndays":2,"nchapters":2,"nplay":14,"nevents":78,"certified":0,"pA":0.755128,"pB":0.02501},{"id":"MHxPC130024025|HarvardX/PH278x/2013_Spring","split":"test","country":"Other Africa","loe":"Bachelor's","yob":1985,"gender":"f","course":"PH278x","ndays":2,"nchapters":1,"nplay":2,"nevents":83,"certified":0,"pA":0.365683,"pB":0.118904},{"id":"MHxPC130024304|HarvardX/ER22x/2013_Spring","split":"test","country":"Other East Asia","loe":"Secondary","yob":1991,"gender":"f","course":"ER22x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.490969,"pB":0.01615},{"id":"MHxPC130024689|HarvardX/ER22x/2013_Spring","split":"test","country":"Brazil","loe":"Bachelor's","yob":1981,"gender":"m","course":"ER22x","ndays":35,"nchapters":32,"nplay":0,"nevents":1558,"certified":1,"pA":0.558131,"pB":0.99696},{"id":"MHxPC130025233|HarvardX/PH278x/2013_Spring","split":"test","country":"Germany","loe":"Master's","yob":1985,"gender":"m","course":"PH278x","ndays":8,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.557134,"pB":0.030909},{"id":"MHxPC130026119|HarvardX/CB22x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1987,"gender":"f","course":"CB22x","ndays":1,"nchapters":1,"nplay":0,"nevents":7,"certified":0,"pA":0.3375,"pB":0.033672},{"id":"MHxPC130028317|MITx/6.00x/2012_Fall","split":"test","country":"Other Europe","loe":"Secondary","yob":1993,"gender":"m","course":"6.00x","ndays":1,"nchapters":1,"nplay":5,"nevents":17,"certified":0,"pA":0.60477,"pB":0.02183},{"id":"MHxPC130028697|MITx/2.01x/2013_Spring","split":"test","country":"India","loe":"Secondary","yob":1991,"gender":"m","course":"2.01x","ndays":14,"nchapters":10,"nplay":99,"nevents":1409,"certified":1,"pA":0.648068,"pB":0.834395},{"id":"MHxPC130030232|HarvardX/CS50x/2012","split":"test","country":"Egypt","loe":"Bachelor's","yob":1979,"gender":"m","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.137629,"pB":0.003899},{"id":"MHxPC130040991|MITx/6.002x/2012_Fall","split":"test","country":"India","loe":"Secondary","yob":1991,"gender":"m","course":"6.002x","ndays":1,"nchapters":1,"nplay":0,"nevents":6,"certified":0,"pA":0.573997,"pB":0.053269},{"id":"MHxPC130043471|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Bachelor's","yob":1960,"gender":"m","course":"CS50x","ndays":1,"nchapters":1,"nplay":0,"nevents":1,"certified":0,"pA":0.186392,"pB":0.01558},{"id":"MHxPC130047206|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Doctorate","yob":1987,"gender":"m","course":"CS50x","ndays":0,"nchapters":4,"nplay":0,"nevents":0,"certified":0,"pA":0.035456,"pB":0.011969},{"id":"MHxPC130048766|MITx/3.091x/2012_Fall","split":"test","country":"Germany","loe":"Master's","yob":1980,"gender":"m","course":"3.091x","ndays":82,"nchapters":16,"nplay":2128,"nevents":12581,"certified":1,"pA":0.698674,"pB":0.998651},{"id":"MHxPC130050724|MITx/6.00x/2012_Fall","split":"test","country":"United States","loe":"Bachelor's","yob":1967,"gender":"m","course":"6.00x","ndays":3,"nchapters":3,"nplay":6,"nevents":61,"certified":0,"pA":0.374414,"pB":0.017418},{"id":"MHxPC130050913|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Master's","yob":1980,"gender":"m","course":"CS50x","ndays":0,"nchapters":2,"nplay":0,"nevents":0,"certified":0,"pA":0.032543,"pB":0.011467},{"id":"MHxPC130051722|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Secondary","yob":1994,"gender":"f","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.237353,"pB":0.02766},{"id":"MHxPC130053052|MITx/2.01x/2013_Spring","split":"test","country":"Brazil","loe":"Bachelor's","yob":1989,"gender":"f","course":"2.01x","ndays":28,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.560962,"pB":0.018069},{"id":"MHxPC130053076|HarvardX/ER22x/2013_Spring","split":"test","country":"Other Europe","loe":"Master's","yob":1988,"gender":"f","course":"ER22x","ndays":15,"nchapters":27,"nplay":0,"nevents":824,"certified":1,"pA":0.768724,"pB":0.992378},{"id":"MHxPC130056940|HarvardX/CS50x/2012","split":"test","country":"Egypt","loe":"Bachelor's","yob":1992,"gender":"m","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.139269,"pB":0.004528},{"id":"MHxPC130057327|HarvardX/CS50x/2012","split":"test","country":"India","loe":"Secondary","yob":1995,"gender":"m","course":"CS50x","ndays":5,"nchapters":2,"nplay":0,"nevents":26,"certified":0,"pA":0.309595,"pB":0.050795},{"id":"MHxPC130059439|HarvardX/PH207x/2012_Fall","split":"test","country":"Australia","loe":"Bachelor's","yob":1974,"gender":"m","course":"PH207x","ndays":2,"nchapters":0,"nplay":0,"nevents":3,"certified":0,"pA":0.580166,"pB":0.010055},{"id":"MHxPC130061236|HarvardX/PH207x/2012_Fall","split":"test","country":"United States","loe":"Master's","yob":1975,"gender":"f","course":"PH207x","ndays":47,"nchapters":16,"nplay":1240,"nevents":6711,"certified":1,"pA":0.563992,"pB":0.974686},{"id":"MHxPC130062284|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Secondary","yob":1993,"gender":"m","course":"CS50x","ndays":0,"nchapters":10,"nplay":0,"nevents":0,"certified":0,"pA":0.02888,"pB":0.391923},{"id":"MHxPC130062542|HarvardX/ER22x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1970,"gender":"m","course":"ER22x","ndays":2,"nchapters":2,"nplay":0,"nevents":13,"certified":0,"pA":0.555063,"pB":0.097933},{"id":"MHxPC130063107|HarvardX/ER22x/2013_Spring","split":"test","country":"Other Europe","loe":"Secondary","yob":1992,"gender":"f","course":"ER22x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.744295,"pB":0.037401},{"id":"MHxPC130065505|HarvardX/ER22x/2013_Spring","split":"test","country":"United States","loe":"Unknown","yob":1988,"gender":"Unknown","course":"ER22x","ndays":13,"nchapters":9,"nplay":0,"nevents":564,"certified":0,"pA":0.64724,"pB":0.288319},{"id":"MHxPC130069738|MITx/3.091x/2013_Spring","split":"test","country":"India","loe":"Secondary","yob":1993,"gender":"m","course":"3.091x","ndays":20,"nchapters":14,"nplay":86,"nevents":3294,"certified":1,"pA":0.618747,"pB":0.590427},{"id":"MHxPC130070902|MITx/7.00x/2013_Spring","split":"test","country":"United States","loe":"Master's","yob":1977,"gender":"m","course":"7.00x","ndays":2,"nchapters":1,"nplay":3,"nevents":31,"certified":0,"pA":0.503531,"pB":0.024947},{"id":"MHxPC130071835|MITx/8.02x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1992,"gender":"m","course":"8.02x","ndays":2,"nchapters":0,"nplay":0,"nevents":12,"certified":0,"pA":0.441988,"pB":0.015353},{"id":"MHxPC130072830|MITx/6.002x/2012_Fall","split":"test","country":"Other North & Central Amer., Caribbean","loe":"Unknown","yob":1988,"gender":"m","course":"6.002x","ndays":1,"nchapters":0,"nplay":0,"nevents":3,"certified":0,"pA":0.603921,"pB":0.015485},{"id":"MHxPC130072951|MITx/6.002x/2012_Fall","split":"test","country":"Pakistan","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.002x","ndays":30,"nchapters":14,"nplay":7,"nevents":1890,"certified":1,"pA":0.553827,"pB":0.938533},{"id":"MHxPC130073904|MITx/6.00x/2012_Fall","split":"test","country":"United States","loe":"Unknown","yob":1981,"gender":"m","course":"6.00x","ndays":6,"nchapters":3,"nplay":315,"nevents":1369,"certified":0,"pA":0.427105,"pB":0.023431},{"id":"MHxPC130080170|MITx/6.00x/2012_Fall","split":"test","country":"Other Africa","loe":"Secondary","yob":1975,"gender":"m","course":"6.00x","ndays":97,"nchapters":18,"nplay":652,"nevents":2471,"certified":0,"pA":0.45193,"pB":0.992922},{"id":"MHxPC130080648|HarvardX/CS50x/2012","split":"test","country":"Other South Asia","loe":"Secondary","yob":1994,"gender":"m","course":"CS50x","ndays":2,"nchapters":3,"nplay":0,"nevents":17,"certified":0,"pA":0.278683,"pB":0.056656},{"id":"MHxPC130081947|HarvardX/ER22x/2013_Spring","split":"test","country":"United States","loe":"Bachelor's","yob":1990,"gender":"f","course":"ER22x","ndays":3,"nchapters":4,"nplay":0,"nevents":53,"certified":0,"pA":0.538696,"pB":0.170107},{"id":"MHxPC130086131|HarvardX/PH278x/2013_Spring","split":"test","country":"India","loe":"Secondary","yob":1991,"gender":"f","course":"PH278x","ndays":2,"nchapters":6,"nplay":2,"nevents":611,"certified":1,"pA":0.489247,"pB":0.840584},{"id":"MHxPC130086611|MITx/6.002x/2012_Fall","split":"test","country":"United States","loe":"Secondary","yob":1993,"gender":"f","course":"6.002x","ndays":52,"nchapters":18,"nplay":1032,"nevents":8205,"certified":1,"pA":0.484036,"pB":0.992634},{"id":"MHxPC130087510|MITx/8.MReV/2013_Summer","split":"test","country":"India","loe":"Secondary","yob":1995,"gender":"m","course":"8.MReV","ndays":3,"nchapters":2,"nplay":0,"nevents":8,"certified":0,"pA":0.613006,"pB":0.045494},{"id":"MHxPC130092912|MITx/6.00x/2012_Fall","split":"test","country":"Ukraine","loe":"Secondary","yob":1993,"gender":"m","course":"6.00x","ndays":4,"nchapters":2,"nplay":10,"nevents":92,"certified":0,"pA":0.634929,"pB":0.022847},{"id":"MHxPC130092945|MITx/3.091x/2013_Spring","split":"test","country":"Mexico","loe":"Unknown","yob":1988,"gender":"Unknown","course":"3.091x","ndays":1,"nchapters":2,"nplay":15,"nevents":180,"certified":0,"pA":0.630303,"pB":0.032033},{"id":"MHxPC130094108|HarvardX/ER22x/2013_Spring","split":"test","country":"Unknown/Other","loe":"Bachelor's","yob":1993,"gender":"f","course":"ER22x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.109377,"pB":0.016258},{"id":"MHxPC130100392|MITx/6.002x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1991,"gender":"m","course":"6.002x","ndays":5,"nchapters":9,"nplay":14,"nevents":94,"certified":0,"pA":0.529806,"pB":0.153171},{"id":"MHxPC130101355|MITx/6.002x/2013_Spring","split":"test","country":"United Kingdom","loe":"Bachelor's","yob":1976,"gender":"m","course":"6.002x","ndays":8,"nchapters":3,"nplay":104,"nevents":294,"certified":0,"pA":0.575669,"pB":0.065518},{"id":"MHxPC130103007|HarvardX/ER22x/2013_Spring","split":"test","country":"Other East Asia","loe":"Secondary","yob":1992,"gender":"f","course":"ER22x","ndays":29,"nchapters":33,"nplay":0,"nevents":2780,"certified":1,"pA":0.491234,"pB":0.996868},{"id":"MHxPC130103029|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Bachelor's","yob":1989,"gender":"m","course":"CS50x","ndays":2,"nchapters":6,"nplay":0,"nevents":24,"certified":0,"pA":0.191089,"pB":0.39425},{"id":"MHxPC130109556|HarvardX/PH278x/2013_Spring","split":"test","country":"Other Europe","loe":"Master's","yob":1969,"gender":"m","course":"PH278x","ndays":1,"nchapters":2,"nplay":10,"nevents":65,"certified":0,"pA":0.563569,"pB":0.079233},{"id":"MHxPC130111412|HarvardX/ER22x/2013_Spring","split":"test","country":"United States","loe":"Bachelor's","yob":1956,"gender":"m","course":"ER22x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.506881,"pB":0.016837},{"id":"MHxPC130117501|MITx/7.00x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1985,"gender":"f","course":"7.00x","ndays":4,"nchapters":2,"nplay":25,"nevents":116,"certified":0,"pA":0.494313,"pB":0.044326},{"id":"MHxPC130118511|MITx/6.00x/2012_Fall","split":"test","country":"Philippines","loe":"Bachelor's","yob":1987,"gender":"f","course":"6.00x","ndays":68,"nchapters":17,"nplay":395,"nevents":6318,"certified":1,"pA":0.373194,"pB":0.985908},{"id":"MHxPC130120233|HarvardX/CB22x/2013_Spring","split":"test","country":"United States","loe":"Bachelor's","yob":1946,"gender":"m","course":"CB22x","ndays":5,"nchapters":4,"nplay":0,"nevents":152,"certified":0,"pA":0.220079,"pB":0.020175},{"id":"MHxPC130120412|HarvardX/PH207x/2012_Fall","split":"test","country":"United States","loe":"Master's","yob":1981,"gender":"f","course":"PH207x","ndays":1,"nchapters":1,"nplay":1,"nevents":7,"certified":0,"pA":0.565552,"pB":0.025046},{"id":"MHxPC130121076|HarvardX/PH207x/2012_Fall","split":"test","country":"United States","loe":"Doctorate","yob":1956,"gender":"m","course":"PH207x","ndays":1,"nchapters":1,"nplay":2,"nevents":14,"certified":0,"pA":0.556515,"pB":0.011917},{"id":"MHxPC130122420|HarvardX/CS50x/2012","split":"test","country":"Nigeria","loe":"Bachelor's","yob":1978,"gender":"m","course":"CS50x","ndays":0,"nchapters":2,"nplay":0,"nevents":0,"certified":0,"pA":0.229629,"pB":0.034929},{"id":"MHxPC130124928|HarvardX/ER22x/2013_Spring","split":"test","country":"United States","loe":"Unknown","yob":1988,"gender":"Unknown","course":"ER22x","ndays":1,"nchapters":2,"nplay":0,"nevents":30,"certified":0,"pA":0.64724,"pB":0.090895},{"id":"MHxPC130130793|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Doctorate","yob":1969,"gender":"m","course":"CS50x","ndays":47,"nchapters":12,"nplay":0,"nevents":712,"certified":1,"pA":0.255974,"pB":0.820535},{"id":"MHxPC130134114|MITx/14.73x/2013_Spring","split":"test","country":"Colombia","loe":"Secondary","yob":1989,"gender":"f","course":"14.73x","ndays":30,"nchapters":11,"nplay":201,"nevents":5229,"certified":1,"pA":0.81137,"pB":0.974841},{"id":"MHxPC130134886|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Secondary","yob":1983,"gender":"m","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.219174,"pB":0.005006},{"id":"MHxPC130135674|HarvardX/PH278x/2013_Spring","split":"test","country":"Bangladesh","loe":"Bachelor's","yob":1985,"gender":"m","course":"PH278x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.22861,"pB":0.011288},{"id":"MHxPC130136729|HarvardX/CS50x/2012","split":"test","country":"United Kingdom","loe":"Bachelor's","yob":1991,"gender":"m","course":"CS50x","ndays":1,"nchapters":2,"nplay":0,"nevents":1,"certified":0,"pA":0.313558,"pB":0.0099},{"id":"MHxPC130136878|HarvardX/PH207x/2012_Fall","split":"test","country":"United Kingdom","loe":"Master's","yob":1987,"gender":"f","course":"PH207x","ndays":44,"nchapters":16,"nplay":301,"nevents":5951,"certified":1,"pA":0.716542,"pB":0.980488},{"id":"MHxPC130137297|HarvardX/CS50x/2012","split":"test","country":"Other Europe","loe":"Secondary","yob":1988,"gender":"m","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.369863,"pB":0.027109},{"id":"MHxPC130140447|HarvardX/PH278x/2013_Spring","split":"test","country":"Other Europe","loe":"Bachelor's","yob":1991,"gender":"m","course":"PH278x","ndays":3,"nchapters":2,"nplay":32,"nevents":427,"certified":0,"pA":0.490795,"pB":0.117249},{"id":"MHxPC130144130|MITx/6.00x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1991,"gender":"m","course":"6.00x","ndays":72,"nchapters":18,"nplay":505,"nevents":4037,"certified":1,"pA":0.49196,"pB":0.98879},{"id":"MHxPC130145340|MITx/7.00x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1989,"gender":"m","course":"7.00x","ndays":14,"nchapters":10,"nplay":0,"nevents":1442,"certified":1,"pA":0.541614,"pB":0.240395},{"id":"MHxPC130145968|MITx/6.00x/2013_Spring","split":"test","country":"Japan","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.00x","ndays":2,"nchapters":2,"nplay":3,"nevents":12,"certified":0,"pA":0.354804,"pB":0.022853},{"id":"MHxPC130152066|HarvardX/PH207x/2012_Fall","split":"test","country":"Other South Asia","loe":"Master's","yob":1984,"gender":"m","course":"PH207x","ndays":11,"nchapters":11,"nplay":6,"nevents":990,"certified":1,"pA":0.618489,"pB":0.786367},{"id":"MHxPC130152165|HarvardX/ER22x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1986,"gender":"m","course":"ER22x","ndays":1,"nchapters":2,"nplay":0,"nevents":30,"certified":0,"pA":0.625986,"pB":0.155078},{"id":"MHxPC130159213|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.04094,"pB":0.009614},{"id":"MHxPC130161772|HarvardX/CB22x/2013_Spring","split":"test","country":"United States","loe":"Bachelor's","yob":1966,"gender":"f","course":"CB22x","ndays":9,"nchapters":3,"nplay":0,"nevents":225,"certified":0,"pA":0.240043,"pB":0.030187},{"id":"MHxPC130162294|MITx/6.00x/2013_Spring","split":"test","country":"Germany","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.00x","ndays":2,"nchapters":2,"nplay":1,"nevents":153,"certified":0,"pA":0.677823,"pB":0.022605},{"id":"MHxPC130164503|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Master's","yob":1972,"gender":"m","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.032278,"pB":0.009158},{"id":"MHxPC130165702|MITx/6.00x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1990,"gender":"m","course":"6.00x","ndays":2,"nchapters":2,"nplay":14,"nevents":36,"certified":0,"pA":0.491696,"pB":0.029902},{"id":"MHxPC130165817|MITx/8.MReV/2013_Summer","split":"test","country":"United Kingdom","loe":"Secondary","yob":1989,"gender":"m","course":"8.MReV","ndays":3,"nchapters":2,"nplay":0,"nevents":252,"certified":0,"pA":0.658168,"pB":0.039892},{"id":"MHxPC130168249|MITx/6.002x/2012_Fall","split":"test","country":"Other Africa","loe":"Bachelor's","yob":1988,"gender":"m","course":"6.002x","ndays":2,"nchapters":0,"nplay":0,"nevents":11,"certified":0,"pA":0.44858,"pB":0.011065},{"id":"MHxPC130168656|MITx/6.00x/2013_Spring","split":"test","country":"Other Europe","loe":"Secondary","yob":1994,"gender":"f","course":"6.00x","ndays":2,"nchapters":3,"nplay":6,"nevents":20,"certified":0,"pA":0.62669,"pB":0.03478},{"id":"MHxPC130172461|MITx/6.002x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1993,"gender":"f","course":"6.002x","ndays":6,"nchapters":8,"nplay":1,"nevents":481,"certified":1,"pA":0.553071,"pB":0.172907},{"id":"MHxPC130172892|MITx/7.00x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1975,"gender":"f","course":"7.00x","ndays":1,"nchapters":1,"nplay":2,"nevents":14,"certified":0,"pA":0.491669,"pB":0.030912},{"id":"MHxPC130176232|MITx/6.00x/2012_Fall","split":"test","country":"Ukraine","loe":"Less than Secondary","yob":1989,"gender":"m","course":"6.00x","ndays":6,"nchapters":2,"nplay":19,"nevents":121,"certified":0,"pA":0.718652,"pB":0.029157},{"id":"MHxPC130177569|HarvardX/PH278x/2013_Spring","split":"test","country":"Other Africa","loe":"Bachelor's","yob":1985,"gender":"m","course":"PH278x","ndays":2,"nchapters":0,"nplay":0,"nevents":8,"certified":0,"pA":0.344707,"pB":0.026095},{"id":"MHxPC130179104|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Secondary","yob":1994,"gender":"f","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.031596,"pB":0.015558},{"id":"MHxPC130179151|HarvardX/PH207x/2012_Fall","split":"test","country":"United States","loe":"Doctorate","yob":1960,"gender":"f","course":"PH207x","ndays":30,"nchapters":5,"nplay":201,"nevents":1401,"certified":0,"pA":0.580023,"pB":0.082384},{"id":"MHxPC130180327|HarvardX/CS50x/2012","split":"test","country":"United Kingdom","loe":"Bachelor's","yob":1970,"gender":"m","course":"CS50x","ndays":17,"nchapters":12,"nplay":0,"nevents":212,"certified":0,"pA":0.308797,"pB":0.74794},{"id":"MHxPC130181328|HarvardX/PH207x/2012_Fall","split":"test","country":"United States","loe":"Secondary","yob":1997,"gender":"m","course":"PH207x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.513024,"pB":0.00695},{"id":"MHxPC130186122|HarvardX/PH278x/2013_Spring","split":"test","country":"Other South America","loe":"Secondary","yob":1989,"gender":"f","course":"PH278x","ndays":27,"nchapters":9,"nplay":5,"nevents":973,"certified":1,"pA":0.383218,"pB":0.939601},{"id":"MHxPC130186165|MITx/8.02x/2013_Spring","split":"test","country":"Russian Federation","loe":"Master's","yob":1990,"gender":"m","course":"8.02x","ndays":92,"nchapters":19,"nplay":865,"nevents":7596,"certified":1,"pA":0.6534,"pB":0.993584},{"id":"MHxPC130186169|MITx/6.002x/2013_Spring","split":"test","country":"India","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.002x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.659653,"pB":0.009818},{"id":"MHxPC130188379|HarvardX/PH278x/2013_Spring","split":"test","country":"Unknown/Other","loe":"Master's","yob":1973,"gender":"m","course":"PH278x","ndays":2,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.061348,"pB":0.008519},{"id":"MHxPC130191730|MITx/6.00x/2013_Spring","split":"test","country":"Other Africa","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.00x","ndays":3,"nchapters":1,"nplay":5,"nevents":26,"certified":0,"pA":0.546766,"pB":0.019922},{"id":"MHxPC130191905|HarvardX/PH278x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1972,"gender":"f","course":"PH278x","ndays":1,"nchapters":1,"nplay":1,"nevents":13,"certified":0,"pA":0.373111,"pB":0.076665},{"id":"MHxPC130192959|MITx/14.73x/2013_Spring","split":"test","country":"United Kingdom","loe":"Master's","yob":1959,"gender":"m","course":"14.73x","ndays":10,"nchapters":2,"nplay":78,"nevents":680,"certified":0,"pA":0.822158,"pB":0.100669},{"id":"MHxPC130193002|MITx/6.002x/2013_Spring","split":"test","country":"Other Middle East/Central Asia","loe":"Bachelor's","yob":1985,"gender":"m","course":"6.002x","ndays":1,"nchapters":0,"nplay":0,"nevents":4,"certified":0,"pA":0.420368,"pB":0.007861},{"id":"MHxPC130197450|HarvardX/CB22x/2013_Spring","split":"test","country":"Russian Federation","loe":"Unknown","yob":1988,"gender":"f","course":"CB22x","ndays":2,"nchapters":3,"nplay":0,"nevents":77,"certified":0,"pA":0.521218,"pB":0.027606},{"id":"MHxPC130198621|MITx/7.00x/2013_Spring","split":"test","country":"Other Europe","loe":"Bachelor's","yob":1987,"gender":"f","course":"7.00x","ndays":3,"nchapters":2,"nplay":74,"nevents":386,"certified":0,"pA":0.63017,"pB":0.0521},{"id":"MHxPC130200520|MITx/6.002x/2012_Fall","split":"test","country":"India","loe":"Master's","yob":1986,"gender":"m","course":"6.002x","ndays":1,"nchapters":3,"nplay":1,"nevents":25,"certified":0,"pA":0.605833,"pB":0.058198},{"id":"MHxPC130203185|MITx/6.00x/2013_Spring","split":"test","country":"United Kingdom","loe":"Bachelor's","yob":1989,"gender":"m","course":"6.00x","ndays":2,"nchapters":2,"nplay":60,"nevents":282,"certified":0,"pA":0.541713,"pB":0.027694},{"id":"MHxPC130203430|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Bachelor's","yob":1977,"gender":"f","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.203585,"pB":0.021359},{"id":"MHxPC130208576|MITx/8.MReV/2013_Summer","split":"test","country":"India","loe":"Secondary","yob":1988,"gender":"m","course":"8.MReV","ndays":2,"nchapters":0,"nplay":0,"nevents":6,"certified":0,"pA":0.611248,"pB":0.008666},{"id":"MHxPC130212270|HarvardX/PH278x/2013_Spring","split":"test","country":"United States","loe":"Bachelor's","yob":1990,"gender":"f","course":"PH278x","ndays":3,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.336559,"pB":0.023593},{"id":"MHxPC130215515|HarvardX/PH278x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1992,"gender":"f","course":"PH278x","ndays":5,"nchapters":0,"nplay":0,"nevents":10,"certified":0,"pA":0.378072,"pB":0.027723},{"id":"MHxPC130217101|HarvardX/ER22x/2013_Spring","split":"test","country":"United States","loe":"Master's","yob":1969,"gender":"m","course":"ER22x","ndays":1,"nchapters":3,"nplay":0,"nevents":9,"certified":0,"pA":0.588321,"pB":0.094927},{"id":"MHxPC130220238|HarvardX/PH278x/2013_Spring","split":"test","country":"United States","loe":"Master's","yob":1975,"gender":"f","course":"PH278x","ndays":2,"nchapters":0,"nplay":0,"nevents":3,"certified":0,"pA":0.406421,"pB":0.018267},{"id":"MHxPC130221767|MITx/6.002x/2012_Fall","split":"test","country":"India","loe":"Secondary","yob":1994,"gender":"m","course":"6.002x","ndays":17,"nchapters":12,"nplay":36,"nevents":958,"certified":1,"pA":0.574773,"pB":0.884052},{"id":"MHxPC130224651|HarvardX/ER22x/2013_Spring","split":"test","country":"Other Europe","loe":"Master's","yob":1979,"gender":"m","course":"ER22x","ndays":3,"nchapters":2,"nplay":0,"nevents":61,"certified":0,"pA":0.75026,"pB":0.12089},{"id":"MHxPC130228027|MITx/6.00x/2013_Spring","split":"test","country":"United States","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.00x","ndays":51,"nchapters":15,"nplay":23,"nevents":6146,"certified":1,"pA":0.513607,"pB":0.951217},{"id":"MHxPC130229206|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Unknown","yob":1991,"gender":"m","course":"CS50x","ndays":0,"nchapters":2,"nplay":0,"nevents":0,"certified":0,"pA":0.029558,"pB":0.01159},{"id":"MHxPC130237518|HarvardX/CS50x/2012","split":"test","country":"Spain","loe":"Secondary","yob":1971,"gender":"m","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.45805,"pB":0.007538},{"id":"MHxPC130239212|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Bachelor's","yob":1975,"gender":"m","course":"CS50x","ndays":1,"nchapters":5,"nplay":0,"nevents":14,"certified":0,"pA":0.023819,"pB":0.017645},{"id":"MHxPC130241709|MITx/6.00x/2012_Fall","split":"test","country":"India","loe":"Secondary","yob":1988,"gender":"m","course":"6.00x","ndays":6,"nchapters":1,"nplay":12,"nevents":51,"certified":0,"pA":0.535808,"pB":0.031617},{"id":"MHxPC130244525|MITx/6.00x/2013_Spring","split":"test","country":"United States","loe":"Bachelor's","yob":1986,"gender":"m","course":"6.00x","ndays":1,"nchapters":1,"nplay":0,"nevents":1,"certified":0,"pA":0.379133,"pB":0.004179},{"id":"MHxPC130245344|MITx/6.00x/2012_Fall","split":"test","country":"India","loe":"Bachelor's","yob":1989,"gender":"m","course":"6.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.491431,"pB":0.005993},{"id":"MHxPC130245569|MITx/7.00x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1990,"gender":"m","course":"7.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.541877,"pB":0.011145},{"id":"MHxPC130254428|MITx/6.00x/2012_Fall","split":"test","country":"Egypt","loe":"Bachelor's","yob":1990,"gender":"m","course":"6.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.295131,"pB":0.00334},{"id":"MHxPC130257141|MITx/6.00x/2012_Fall","split":"test","country":"Other Europe","loe":"Secondary","yob":1993,"gender":"m","course":"6.00x","ndays":1,"nchapters":1,"nplay":2,"nevents":11,"certified":0,"pA":0.60477,"pB":0.02181},{"id":"MHxPC130257710|HarvardX/CB22x/2013_Spring","split":"test","country":"United States","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CB22x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.337328,"pB":0.003678},{"id":"MHxPC130258201|MITx/6.002x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1990,"gender":"m","course":"6.002x","ndays":40,"nchapters":19,"nplay":357,"nevents":5299,"certified":1,"pA":0.529543,"pB":0.987324},{"id":"MHxPC130261430|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.04094,"pB":0.002286},{"id":"MHxPC130262877|MITx/14.73x/2013_Spring","split":"test","country":"Other Africa","loe":"Secondary","yob":1984,"gender":"m","course":"14.73x","ndays":21,"nchapters":11,"nplay":392,"nevents":3975,"certified":1,"pA":0.710213,"pB":0.952722},{"id":"MHxPC130265530|MITx/3.091x/2013_Spring","split":"test","country":"Other Europe","loe":"Unknown","yob":1988,"gender":"Unknown","course":"3.091x","ndays":16,"nchapters":6,"nplay":0,"nevents":632,"certified":0,"pA":0.754415,"pB":0.138185},{"id":"MHxPC130265632|HarvardX/PH207x/2012_Fall","split":"test","country":"Other South Asia","loe":"Bachelor's","yob":1990,"gender":"f","course":"PH207x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.565948,"pB":0.012298},{"id":"MHxPC130268002|MITx/6.002x/2012_Fall","split":"test","country":"Pakistan","loe":"Secondary","yob":1993,"gender":"f","course":"6.002x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.486578,"pB":0.018363},{"id":"MHxPC130269038|HarvardX/ER22x/2013_Spring","split":"test","country":"Spain","loe":"Bachelor's","yob":1990,"gender":"f","course":"ER22x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.780756,"pB":0.049128},{"id":"MHxPC130275711|HarvardX/ER22x/2013_Spring","split":"test","country":"Other East Asia","loe":"Master's","yob":1985,"gender":"f","course":"ER22x","ndays":2,"nchapters":2,"nplay":0,"nevents":20,"certified":0,"pA":0.523599,"pB":0.064037},{"id":"MHxPC130275747|MITx/6.002x/2012_Fall","split":"test","country":"Other South America","loe":"Secondary","yob":1994,"gender":"m","course":"6.002x","ndays":2,"nchapters":3,"nplay":42,"nevents":153,"certified":0,"pA":0.467689,"pB":0.058817},{"id":"MHxPC130277895|HarvardX/PH207x/2012_Fall","split":"test","country":"Spain","loe":"Doctorate","yob":1982,"gender":"m","course":"PH207x","ndays":45,"nchapters":14,"nplay":692,"nevents":4644,"certified":1,"pA":0.797302,"pB":0.959042},{"id":"MHxPC130278015|MITx/6.00x/2012_Fall","split":"test","country":"United States","loe":"Master's","yob":1981,"gender":"m","course":"6.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.454436,"pB":0.003274},{"id":"MHxPC130278120|MITx/6.002x/2012_Fall","split":"test","country":"Other Middle East/Central Asia","loe":"Secondary","yob":1993,"gender":"m","course":"6.002x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.466553,"pB":0.009217},{"id":"MHxPC130278911|HarvardX/PH207x/2012_Fall","split":"test","country":"Other Africa","loe":"Bachelor's","yob":1983,"gender":"m","course":"PH207x","ndays":63,"nchapters":16,"nplay":2740,"nevents":12495,"certified":1,"pA":0.497915,"pB":0.995766},{"id":"MHxPC130279361|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Bachelor's","yob":1989,"gender":"m","course":"CS50x","ndays":0,"nchapters":2,"nplay":0,"nevents":0,"certified":0,"pA":0.024166,"pB":0.013381},{"id":"MHxPC130280895|MITx/14.73x/2013_Spring","split":"test","country":"Other Europe","loe":"Bachelor's","yob":1992,"gender":"f","course":"14.73x","ndays":1,"nchapters":1,"nplay":4,"nevents":257,"certified":0,"pA":0.804851,"pB":0.093889},{"id":"MHxPC130283161|MITx/6.00x/2013_Spring","split":"test","country":"India","loe":"Unknown","yob":1992,"gender":"m","course":"6.00x","ndays":1,"nchapters":3,"nplay":6,"nevents":25,"certified":0,"pA":0.543326,"pB":0.028524},{"id":"MHxPC130286870|HarvardX/ER22x/2013_Spring","split":"test","country":"Other Europe","loe":"Unknown","yob":1988,"gender":"Unknown","course":"ER22x","ndays":1,"nchapters":1,"nplay":0,"nevents":8,"certified":0,"pA":0.792378,"pB":0.097007},{"id":"MHxPC130287857|MITx/8.02x/2013_Spring","split":"test","country":"Pakistan","loe":"Unknown","yob":1988,"gender":"Unknown","course":"8.02x","ndays":2,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.465709,"pB":0.003883},{"id":"MHxPC130288031|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.289368,"pB":0.004107},{"id":"MHxPC130289951|HarvardX/PH207x/2012_Fall","split":"test","country":"United States","loe":"Doctorate","yob":1970,"gender":"m","course":"PH207x","ndays":65,"nchapters":16,"nplay":1437,"nevents":8876,"certified":1,"pA":0.560167,"pB":0.9838},{"id":"MHxPC130292099|MITx/14.73x/2013_Spring","split":"test","country":"Mexico","loe":"Bachelor's","yob":1987,"gender":"f","course":"14.73x","ndays":2,"nchapters":2,"nplay":3,"nevents":23,"certified":0,"pA":0.694835,"pB":0.068022},{"id":"MHxPC130293300|HarvardX/CS50x/2012","split":"test","country":"India","loe":"Secondary","yob":1993,"gender":"m","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.309143,"pB":0.036602},{"id":"MHxPC130300444|HarvardX/PH278x/2013_Spring","split":"test","country":"Unknown/Other","loe":"Secondary","yob":1985,"gender":"m","course":"PH278x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.054571,"pB":0.010256},{"id":"MHxPC130300773|HarvardX/PH207x/2012_Fall","split":"test","country":"India","loe":"Master's","yob":1989,"gender":"m","course":"PH207x","ndays":23,"nchapters":14,"nplay":167,"nevents":3144,"certified":1,"pA":0.653931,"pB":0.918824},{"id":"MHxPC130302738|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Doctorate","yob":1951,"gender":"m","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.252365,"pB":0.002261},{"id":"MHxPC130302753|MITx/6.00x/2013_Spring","split":"test","country":"United States","loe":"Bachelor's","yob":1987,"gender":"m","course":"6.00x","ndays":8,"nchapters":2,"nplay":13,"nevents":0,"certified":0,"pA":0.379382,"pB":0.022641},{"id":"MHxPC130305238|HarvardX/CS50x/2012","split":"test","country":"Russian Federation","loe":"Bachelor's","yob":1986,"gender":"m","course":"CS50x","ndays":2,"nchapters":1,"nplay":0,"nevents":8,"certified":0,"pA":0.392487,"pB":0.023879},{"id":"MHxPC130306901|MITx/3.091x/2012_Fall","split":"test","country":"United States","loe":"Master's","yob":1983,"gender":"m","course":"3.091x","ndays":2,"nchapters":1,"nplay":5,"nevents":22,"certified":0,"pA":0.538628,"pB":0.037856},{"id":"MHxPC130308515|HarvardX/PH207x/2012_Fall","split":"test","country":"Egypt","loe":"Bachelor's","yob":1987,"gender":"f","course":"PH207x","ndays":1,"nchapters":0,"nplay":0,"nevents":4,"certified":0,"pA":0.394777,"pB":0.005936},{"id":"MHxPC130310589|MITx/6.00x/2012_Fall","split":"test","country":"Russian Federation","loe":"Bachelor's","yob":1986,"gender":"m","course":"6.00x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.626218,"pB":0.003886},{"id":"MHxPC130320342|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Secondary","yob":1979,"gender":"m","course":"CS50x","ndays":8,"nchapters":2,"nplay":0,"nevents":86,"certified":0,"pA":0.218451,"pB":0.030551},{"id":"MHxPC130320763|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.289368,"pB":0.017173},{"id":"MHxPC130320990|HarvardX/PH278x/2013_Spring","split":"test","country":"Unknown/Other","loe":"Bachelor's","yob":1982,"gender":"m","course":"PH278x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.045908,"pB":0.009259},{"id":"MHxPC130327149|HarvardX/ER22x/2013_Spring","split":"test","country":"Australia","loe":"Unknown","yob":1988,"gender":"m","course":"ER22x","ndays":50,"nchapters":32,"nplay":0,"nevents":1721,"certified":1,"pA":0.677151,"pB":0.999198},{"id":"MHxPC130327694|MITx/14.73x/2013_Spring","split":"test","country":"United States","loe":"Master's","yob":1980,"gender":"f","course":"14.73x","ndays":51,"nchapters":12,"nplay":1153,"nevents":7822,"certified":1,"pA":0.728606,"pB":0.988457},{"id":"MHxPC130328102|HarvardX/PH207x/2012_Fall","split":"test","country":"Philippines","loe":"Bachelor's","yob":1988,"gender":"f","course":"PH207x","ndays":18,"nchapters":5,"nplay":612,"nevents":1973,"certified":0,"pA":0.459441,"pB":0.114643},{"id":"MHxPC130329519|HarvardX/PH278x/2013_Spring","split":"test","country":"India","loe":"Doctorate","yob":1984,"gender":"m","course":"PH278x","ndays":2,"nchapters":3,"nplay":10,"nevents":164,"certified":0,"pA":0.519057,"pB":0.104489},{"id":"MHxPC130330031|HarvardX/CS50x/2012","split":"test","country":"France","loe":"Master's","yob":1979,"gender":"m","course":"CS50x","ndays":1,"nchapters":1,"nplay":0,"nevents":1,"certified":0,"pA":0.28684,"pB":0.027086},{"id":"MHxPC130331181|MITx/6.00x/2012_Fall","split":"test","country":"India","loe":"Secondary","yob":1995,"gender":"m","course":"6.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.537649,"pB":0.006873},{"id":"MHxPC130333693|MITx/6.002x/2012_Fall","split":"test","country":"India","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.002x","ndays":4,"nchapters":3,"nplay":3,"nevents":17,"certified":0,"pA":0.659653,"pB":0.057904},{"id":"MHxPC130338644|HarvardX/CS50x/2012","split":"test","country":"Other Africa","loe":"Bachelor's","yob":1986,"gender":"m","course":"CS50x","ndays":0,"nchapters":2,"nplay":0,"nevents":0,"certified":0,"pA":0.211994,"pB":0.032611},{"id":"MHxPC130342052|HarvardX/PH207x/2012_Fall","split":"test","country":"Other South Asia","loe":"Master's","yob":1974,"gender":"f","course":"PH207x","ndays":39,"nchapters":15,"nplay":1378,"nevents":8991,"certified":1,"pA":0.637416,"pB":0.984143},{"id":"MHxPC130344989|MITx/8.MReV/2013_Summer","split":"test","country":"Other Europe","loe":"Unknown","yob":1988,"gender":"Unknown","course":"8.MReV","ndays":60,"nchapters":41,"nplay":25,"nevents":7264,"certified":1,"pA":0.749494,"pB":0.999424},{"id":"MHxPC130345285|HarvardX/PH278x/2013_Spring","split":"test","country":"Other South Asia","loe":"Bachelor's","yob":1989,"gender":"f","course":"PH278x","ndays":16,"nchapters":7,"nplay":31,"nevents":1101,"certified":1,"pA":0.408087,"pB":0.915941},{"id":"MHxPC130345582|HarvardX/ER22x/2013_Spring","split":"test","country":"Other East Asia","loe":"Unknown","yob":1988,"gender":"Unknown","course":"ER22x","ndays":1,"nchapters":5,"nplay":0,"nevents":28,"certified":0,"pA":0.558687,"pB":0.07076},{"id":"MHxPC130347845|MITx/8.02x/2013_Spring","split":"test","country":"United States","loe":"Master's","yob":1983,"gender":"f","course":"8.02x","ndays":1,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.42775,"pB":0.00256},{"id":"MHxPC130350586|MITx/3.091x/2012_Fall","split":"test","country":"United Kingdom","loe":"Secondary","yob":1991,"gender":"m","course":"3.091x","ndays":2,"nchapters":2,"nplay":3,"nevents":22,"certified":0,"pA":0.664551,"pB":0.073774},{"id":"MHxPC130351168|MITx/6.00x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1991,"gender":"m","course":"6.00x","ndays":93,"nchapters":17,"nplay":650,"nevents":9547,"certified":1,"pA":0.49196,"pB":0.997439},{"id":"MHxPC130353464|MITx/6.002x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1992,"gender":"m","course":"6.002x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.53007,"pB":0.011942},{"id":"MHxPC130355822|MITx/6.00x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1993,"gender":"m","course":"6.00x","ndays":8,"nchapters":4,"nplay":142,"nevents":811,"certified":0,"pA":0.492489,"pB":0.055226},{"id":"MHxPC130356629|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Bachelor's","yob":1990,"gender":"m","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.024191,"pB":0.011848},{"id":"MHxPC130358089|HarvardX/ER22x/2013_Spring","split":"test","country":"Unknown/Other","loe":"Unknown","yob":1988,"gender":"Unknown","course":"ER22x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.161317,"pB":0.010879},{"id":"MHxPC130360098|MITx/6.00x/2013_Spring","split":"test","country":"Russian Federation","loe":"Secondary","yob":1995,"gender":"m","course":"6.00x","ndays":28,"nchapters":15,"nplay":291,"nevents":2924,"certified":0,"pA":0.669153,"pB":0.889402},{"id":"MHxPC130362639|HarvardX/PH278x/2013_Spring","split":"test","country":"Other South Asia","loe":"Bachelor's","yob":1976,"gender":"m","course":"PH278x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.382905,"pB":0.027818},{"id":"MHxPC130364036|HarvardX/CS50x/2012","split":"test","country":"Pakistan","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CS50x","ndays":56,"nchapters":12,"nplay":0,"nevents":306,"certified":1,"pA":0.291465,"pB":0.942416},{"id":"MHxPC130364654|HarvardX/CS50x/2012","split":"test","country":"India","loe":"Master's","yob":1989,"gender":"m","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.338179,"pB":0.031142},{"id":"MHxPC130366877|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Bachelor's","yob":1964,"gender":"m","course":"CS50x","ndays":2,"nchapters":1,"nplay":0,"nevents":11,"certified":0,"pA":0.187035,"pB":0.01692},{"id":"MHxPC130369697|MITx/6.00x/2012_Fall","split":"test","country":"India","loe":"Secondary","yob":1992,"gender":"m","course":"6.00x","ndays":31,"nchapters":18,"nplay":202,"nevents":5441,"certified":1,"pA":0.53686,"pB":0.964789},{"id":"MHxPC130369826|MITx/6.002x/2012_Fall","split":"test","country":"Other Middle East/Central Asia","loe":"Bachelor's","yob":1992,"gender":"m","course":"6.002x","ndays":13,"nchapters":9,"nplay":0,"nevents":730,"certified":1,"pA":0.422173,"pB":0.726629},{"id":"MHxPC130370435|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CS50x","ndays":1,"nchapters":2,"nplay":0,"nevents":11,"certified":0,"pA":0.289368,"pB":0.020343},{"id":"MHxPC130370709|MITx/3.091x/2012_Fall","split":"test","country":"India","loe":"Bachelor's","yob":1991,"gender":"f","course":"3.091x","ndays":2,"nchapters":2,"nplay":2,"nevents":52,"certified":0,"pA":0.597464,"pB":0.088862},{"id":"MHxPC130373827|HarvardX/ER22x/2013_Spring","split":"test","country":"Brazil","loe":"Secondary","yob":1984,"gender":"m","course":"ER22x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.602422,"pB":0.020623},{"id":"MHxPC130375089|HarvardX/PH278x/2013_Spring","split":"test","country":"Greece","loe":"Bachelor's","yob":1983,"gender":"m","course":"PH278x","ndays":1,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.636399,"pB":0.02937},{"id":"MHxPC130378185|MITx/7.00x/2013_Spring","split":"test","country":"United States","loe":"Unknown","yob":1988,"gender":"Unknown","course":"7.00x","ndays":9,"nchapters":9,"nplay":0,"nevents":1761,"certified":0,"pA":0.563545,"pB":0.111133},{"id":"MHxPC130380217|HarvardX/PH278x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1992,"gender":"f","course":"PH278x","ndays":2,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.378072,"pB":0.024916},{"id":"MHxPC130382653|MITx/6.002x/2013_Spring","split":"test","country":"Other Middle East/Central Asia","loe":"Master's","yob":1985,"gender":"m","course":"6.002x","ndays":43,"nchapters":19,"nplay":0,"nevents":1932,"certified":1,"pA":0.498623,"pB":0.96952},{"id":"MHxPC130386724|HarvardX/PH207x/2012_Fall","split":"test","country":"Other South Asia","loe":"Master's","yob":1979,"gender":"m","course":"PH207x","ndays":2,"nchapters":1,"nplay":8,"nevents":30,"certified":0,"pA":0.617241,"pB":0.037607},{"id":"MHxPC130391239|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Bachelor's","yob":1986,"gender":"f","course":"CS50x","ndays":8,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.205132,"pB":0.007573},{"id":"MHxPC130391307|HarvardX/CS50x/2012","split":"test","country":"Other South America","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CS50x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.294536,"pB":0.005219},{"id":"MHxPC130396811|MITx/6.002x/2012_Fall","split":"test","country":"India","loe":"Master's","yob":1989,"gender":"m","course":"6.002x","ndays":1,"nchapters":0,"nplay":0,"nevents":4,"certified":0,"pA":0.606591,"pB":0.011363},{"id":"MHxPC130398886|HarvardX/PH207x/2012_Fall","split":"test","country":"India","loe":"Master's","yob":1971,"gender":"m","course":"PH207x","ndays":3,"nchapters":3,"nplay":20,"nevents":89,"certified":0,"pA":0.649609,"pB":0.042217},{"id":"MHxPC130400436|HarvardX/PH278x/2013_Spring","split":"test","country":"Poland","loe":"Master's","yob":1985,"gender":"f","course":"PH278x","ndays":29,"nchapters":9,"nplay":204,"nevents":2110,"certified":1,"pA":0.718388,"pB":0.952674},{"id":"MHxPC130402133|MITx/8.02x/2013_Spring","split":"test","country":"United Kingdom","loe":"Bachelor's","yob":1989,"gender":"m","course":"8.02x","ndays":4,"nchapters":2,"nplay":5,"nevents":54,"certified":0,"pA":0.491313,"pB":0.018844},{"id":"MHxPC130404932|HarvardX/PH278x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1985,"gender":"f","course":"PH278x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.443201,"pB":0.032599},{"id":"MHxPC130405323|HarvardX/CB22x/2013_Spring","split":"test","country":"Other Europe","loe":"Bachelor's","yob":1985,"gender":"m","course":"CB22x","ndays":3,"nchapters":1,"nplay":0,"nevents":30,"certified":0,"pA":0.379526,"pB":0.023711},{"id":"MHxPC130407460|MITx/6.00x/2013_Spring","split":"test","country":"Spain","loe":"Bachelor's","yob":1993,"gender":"m","course":"6.00x","ndays":45,"nchapters":16,"nplay":25,"nevents":4335,"certified":1,"pA":0.652298,"pB":0.967961},{"id":"MHxPC130415056|HarvardX/PH278x/2013_Spring","split":"test","country":"Unknown/Other","loe":"Bachelor's","yob":1988,"gender":"m","course":"PH278x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.046187,"pB":0.009917},{"id":"MHxPC130415811|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Bachelor's","yob":1990,"gender":"m","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.024191,"pB":0.002822},{"id":"MHxPC130417712|HarvardX/PH207x/2012_Fall","split":"test","country":"United States","loe":"Bachelor's","yob":1988,"gender":"Unknown","course":"PH207x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.550943,"pB":0.005742},{"id":"MHxPC130421437|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Secondary","yob":1988,"gender":"Unknown","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.03993,"pB":0.012157},{"id":"MHxPC130423972|MITx/6.00x/2012_Fall","split":"test","country":"Brazil","loe":"Master's","yob":1970,"gender":"m","course":"6.00x","ndays":13,"nchapters":4,"nplay":237,"nevents":1184,"certified":0,"pA":0.496302,"pB":0.02747},{"id":"MHxPC130428761|HarvardX/ER22x/2013_Spring","split":"test","country":"United States","loe":"Master's","yob":1977,"gender":"m","course":"ER22x","ndays":4,"nchapters":6,"nplay":0,"nevents":132,"certified":0,"pA":0.590369,"pB":0.163696},{"id":"MHxPC130429381|HarvardX/PH207x/2012_Fall","split":"test","country":"Spain","loe":"Master's","yob":1982,"gender":"f","course":"PH207x","ndays":32,"nchapters":9,"nplay":678,"nevents":5339,"certified":1,"pA":0.798953,"pB":0.929828},{"id":"MHxPC130430465|HarvardX/PH207x/2012_Fall","split":"test","country":"Australia","loe":"Master's","yob":1971,"gender":"f","course":"PH207x","ndays":1,"nchapters":1,"nplay":1,"nevents":27,"certified":0,"pA":0.674287,"pB":0.042949},{"id":"MHxPC130431044|MITx/6.00x/2013_Spring","split":"test","country":"United States","loe":"Bachelor's","yob":1990,"gender":"m","course":"6.00x","ndays":1,"nchapters":2,"nplay":0,"nevents":8,"certified":0,"pA":0.38013,"pB":0.018302},{"id":"MHxPC130431596|HarvardX/CS50x/2012","split":"test","country":"India","loe":"Bachelor's","yob":1988,"gender":"m","course":"CS50x","ndays":2,"nchapters":11,"nplay":0,"nevents":32,"certified":0,"pA":0.271261,"pB":0.66739},{"id":"MHxPC130435793|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Master's","yob":1985,"gender":"m","course":"CS50x","ndays":3,"nchapters":5,"nplay":0,"nevents":11,"certified":0,"pA":0.243897,"pB":0.035681},{"id":"MHxPC130436381|HarvardX/CS50x/2012","split":"test","country":"Canada","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.237137,"pB":0.015189},{"id":"MHxPC130438498|MITx/7.00x/2013_Spring","split":"test","country":"Other South America","loe":"Bachelor's","yob":1986,"gender":"f","course":"7.00x","ndays":7,"nchapters":5,"nplay":100,"nevents":555,"certified":0,"pA":0.456237,"pB":0.087581},{"id":"MHxPC130440155|HarvardX/CB22x/2013_Spring","split":"test","country":"China","loe":"Master's","yob":1989,"gender":"f","course":"CB22x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.184194,"pB":0.005435},{"id":"MHxPC130440860|HarvardX/ER22x/2013_Spring","split":"test","country":"Other East Asia","loe":"Secondary","yob":1995,"gender":"m","course":"ER22x","ndays":9,"nchapters":32,"nplay":0,"nevents":1195,"certified":1,"pA":0.469164,"pB":0.989407},{"id":"MHxPC130442322|HarvardX/PH207x/2012_Fall","split":"test","country":"Other Africa","loe":"Bachelor's","yob":1986,"gender":"m","course":"PH207x","ndays":47,"nchapters":14,"nplay":617,"nevents":5348,"certified":1,"pA":0.498708,"pB":0.971404},{"id":"MHxPC130444484|MITx/6.002x/2013_Spring","split":"test","country":"Other Europe","loe":"Secondary","yob":1992,"gender":"m","course":"6.002x","ndays":21,"nchapters":8,"nplay":352,"nevents":2038,"certified":1,"pA":0.640112,"pB":0.242272},{"id":"MHxPC130449582|MITx/14.73x/2013_Spring","split":"test","country":"United States","loe":"Bachelor's","yob":1988,"gender":"m","course":"14.73x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.643059,"pB":0.015256},{"id":"MHxPC130454672|HarvardX/PH207x/2012_Fall","split":"test","country":"United States","loe":"Master's","yob":1988,"gender":"f","course":"PH207x","ndays":47,"nchapters":16,"nplay":792,"nevents":5994,"certified":1,"pA":0.567371,"pB":0.975614},{"id":"MHxPC130456081|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Master's","yob":1983,"gender":"f","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.260776,"pB":0.005211},{"id":"MHxPC130456309|HarvardX/PH278x/2013_Spring","split":"test","country":"India","loe":"Secondary","yob":1994,"gender":"m","course":"PH278x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.467184,"pB":0.032949},{"id":"MHxPC130456710|HarvardX/ER22x/2013_Spring","split":"test","country":"Ukraine","loe":"Master's","yob":1989,"gender":"f","course":"ER22x","ndays":24,"nchapters":16,"nplay":0,"nevents":661,"certified":0,"pA":0.790878,"pB":0.6947},{"id":"MHxPC130459290|MITx/6.002x/2013_Spring","split":"test","country":"India","loe":"Secondary","yob":1991,"gender":"f","course":"6.002x","ndays":5,"nchapters":1,"nplay":1,"nevents":15,"certified":0,"pA":0.596231,"pB":0.071069},{"id":"MHxPC130460674|HarvardX/PH207x/2012_Fall","split":"test","country":"India","loe":"Doctorate","yob":1978,"gender":"m","course":"PH207x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.669534,"pB":0.005576},{"id":"MHxPC130461078|HarvardX/PH278x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1984,"gender":"f","course":"PH278x","ndays":5,"nchapters":2,"nplay":7,"nevents":253,"certified":0,"pA":0.376084,"pB":0.115682},{"id":"MHxPC130461299|MITx/14.73x/2013_Spring","split":"test","country":"United States","loe":"Doctorate","yob":1975,"gender":"m","course":"14.73x","ndays":21,"nchapters":4,"nplay":221,"nevents":1836,"certified":0,"pA":0.725522,"pB":0.138838},{"id":"MHxPC130461694|HarvardX/PH278x/2013_Spring","split":"test","country":"Other East Asia","loe":"Bachelor's","yob":1977,"gender":"m","course":"PH278x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.239556,"pB":0.008302},{"id":"MHxPC130461984|MITx/6.002x/2013_Spring","split":"test","country":"India","loe":"Master's","yob":1987,"gender":"m","course":"6.002x","ndays":7,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.606086,"pB":0.01375},{"id":"MHxPC130462317|HarvardX/PH278x/2013_Spring","split":"test","country":"Canada","loe":"Secondary","yob":1990,"gender":"m","course":"PH278x","ndays":2,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.297038,"pB":0.018404},{"id":"MHxPC130463762|MITx/6.002x/2013_Spring","split":"test","country":"India","loe":"Secondary","yob":1992,"gender":"m","course":"6.002x","ndays":26,"nchapters":18,"nplay":16,"nevents":2360,"certified":1,"pA":0.574256,"pB":0.966302},{"id":"MHxPC130463942|HarvardX/CS50x/2012","split":"test","country":"Canada","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CS50x","ndays":4,"nchapters":2,"nplay":0,"nevents":0,"certified":0,"pA":0.237137,"pB":0.019986},{"id":"MHxPC130465113|MITx/6.002x/2013_Spring","split":"test","country":"Brazil","loe":"Secondary","yob":1989,"gender":"m","course":"6.002x","ndays":8,"nchapters":0,"nplay":0,"nevents":4,"certified":0,"pA":0.504974,"pB":0.008668},{"id":"MHxPC130467073|MITx/6.002x/2013_Spring","split":"test","country":"Other South America","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.002x","ndays":1,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.557487,"pB":0.007601},{"id":"MHxPC130470420|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Bachelor's","yob":1968,"gender":"f","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.202045,"pB":0.019291},{"id":"MHxPC130471047|MITx/6.00x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1993,"gender":"f","course":"6.00x","ndays":47,"nchapters":18,"nplay":117,"nevents":6865,"certified":1,"pA":0.515384,"pB":0.985368},{"id":"MHxPC130472314|MITx/6.002x/2013_Spring","split":"test","country":"India","loe":"Bachelor's","yob":1989,"gender":"m","course":"6.002x","ndays":1,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.529279,"pB":0.011959},{"id":"MHxPC130472877|HarvardX/ER22x/2013_Spring","split":"test","country":"Other Europe","loe":"Bachelor's","yob":1982,"gender":"f","course":"ER22x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.70662,"pB":0.032428},{"id":"MHxPC130477540|MITx/6.00x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1987,"gender":"m","course":"6.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.422295,"pB":0.014503},{"id":"MHxPC130477946|HarvardX/CB22x/2013_Spring","split":"test","country":"Unknown/Other","loe":"Secondary","yob":1996,"gender":"f","course":"CB22x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.039268,"pB":0.003284},{"id":"MHxPC130480500|HarvardX/CB22x/2013_Spring","split":"test","country":"United States","loe":"Doctorate","yob":1988,"gender":"Unknown","course":"CB22x","ndays":1,"nchapters":3,"nplay":0,"nevents":37,"certified":0,"pA":0.381552,"pB":0.01673},{"id":"MHxPC130480797|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Bachelor's","yob":1978,"gender":"m","course":"CS50x","ndays":0,"nchapters":2,"nplay":0,"nevents":0,"certified":0,"pA":0.023893,"pB":0.011803},{"id":"MHxPC130482169|MITx/6.002x/2012_Fall","split":"test","country":"United States","loe":"Bachelor's","yob":1990,"gender":"m","course":"6.002x","ndays":1,"nchapters":2,"nplay":19,"nevents":88,"certified":0,"pA":0.416424,"pB":0.036519},{"id":"MHxPC130483208|HarvardX/CB22x/2013_Spring","split":"test","country":"China","loe":"Secondary","yob":1995,"gender":"f","course":"CB22x","ndays":2,"nchapters":3,"nplay":0,"nevents":23,"certified":0,"pA":0.165373,"pB":0.036744},{"id":"MHxPC130487715|HarvardX/ER22x/2013_Spring","split":"test","country":"Pakistan","loe":"Master's","yob":1985,"gender":"m","course":"ER22x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.594869,"pB":0.039165},{"id":"MHxPC130488476|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Bachelor's","yob":1989,"gender":"f","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.20565,"pB":0.005882},{"id":"MHxPC130488654|MITx/7.00x/2013_Spring","split":"test","country":"Colombia","loe":"Bachelor's","yob":1993,"gender":"m","course":"7.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.577883,"pB":0.009597},{"id":"MHxPC130489608|HarvardX/ER22x/2013_Spring","split":"test","country":"Other Europe","loe":"Unknown","yob":1988,"gender":"Unknown","course":"ER22x","ndays":10,"nchapters":33,"nplay":0,"nevents":2031,"certified":1,"pA":0.792378,"pB":0.995433},{"id":"MHxPC130490375|MITx/6.00x/2012_Fall","split":"test","country":"India","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.624857,"pB":0.004913},{"id":"MHxPC130491017|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Bachelor's","yob":1982,"gender":"m","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.023992,"pB":0.002573},{"id":"MHxPC130491021|MITx/6.00x/2012_Fall","split":"test","country":"Canada","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.00x","ndays":72,"nchapters":18,"nplay":621,"nevents":7937,"certified":1,"pA":0.446322,"pB":0.986417},{"id":"MHxPC130492475|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Master's","yob":1982,"gender":"m","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.03261,"pB":0.002442},{"id":"MHxPC130494591|MITx/6.00x/2012_Fall","split":"test","country":"Pakistan","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.516148,"pB":0.005754},{"id":"MHxPC130494873|HarvardX/ER22x/2013_Spring","split":"test","country":"Other South Asia","loe":"Secondary","yob":1992,"gender":"m","course":"ER22x","ndays":16,"nchapters":9,"nplay":0,"nevents":826,"certified":1,"pA":0.634661,"pB":0.542735},{"id":"MHxPC130495249|MITx/6.002x/2012_Fall","split":"test","country":"Other South America","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.002x","ndays":39,"nchapters":15,"nplay":220,"nevents":6794,"certified":1,"pA":0.557487,"pB":0.971753},{"id":"MHxPC130496540|HarvardX/PH278x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1994,"gender":"f","course":"PH278x","ndays":4,"nchapters":2,"nplay":2,"nevents":69,"certified":0,"pA":0.37857,"pB":0.121029},{"id":"MHxPC130496681|HarvardX/ER22x/2013_Spring","split":"test","country":"United States","loe":"Master's","yob":1990,"gender":"f","course":"ER22x","ndays":20,"nchapters":31,"nplay":0,"nevents":2326,"certified":1,"pA":0.615584,"pB":0.996429},{"id":"MHxPC130498343|MITx/6.00x/2013_Spring","split":"test","country":"Other Africa","loe":"Bachelor's","yob":1990,"gender":"m","course":"6.00x","ndays":2,"nchapters":3,"nplay":10,"nevents":53,"certified":0,"pA":0.411971,"pB":0.030857},{"id":"MHxPC130499070|HarvardX/PH207x/2012_Fall","split":"test","country":"India","loe":"Master's","yob":1978,"gender":"m","course":"PH207x","ndays":1,"nchapters":0,"nplay":0,"nevents":43,"certified":0,"pA":0.651293,"pB":0.007893},{"id":"MHxPC130499567|MITx/14.73x/2013_Spring","split":"test","country":"Nigeria","loe":"Bachelor's","yob":1987,"gender":"m","course":"14.73x","ndays":2,"nchapters":1,"nplay":45,"nevents":395,"certified":0,"pA":0.696733,"pB":0.10737},{"id":"MHxPC130499851|MITx/6.00x/2012_Fall","split":"test","country":"India","loe":"Bachelor's","yob":1989,"gender":"m","course":"6.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.491431,"pB":0.005992},{"id":"MHxPC130499929|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Secondary","yob":1985,"gender":"f","course":"CS50x","ndays":1,"nchapters":0,"nplay":0,"nevents":5,"certified":0,"pA":0.235634,"pB":0.006239},{"id":"MHxPC130505083|MITx/6.002x/2012_Fall","split":"test","country":"Unknown/Other","loe":"Bachelor's","yob":1992,"gender":"m","course":"6.002x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.069737,"pB":0.017604},{"id":"MHxPC130506480|HarvardX/CB22x/2013_Spring","split":"test","country":"Unknown/Other","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CB22x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.050661,"pB":0.001974},{"id":"MHxPC130506705|HarvardX/ER22x/2013_Spring","split":"test","country":"United States","loe":"Secondary","yob":1991,"gender":"m","course":"ER22x","ndays":1,"nchapters":2,"nplay":0,"nevents":34,"certified":0,"pA":0.560542,"pB":0.118072},{"id":"MHxPC130507595|MITx/14.73x/2013_Spring","split":"test","country":"United States","loe":"Unknown","yob":1988,"gender":"Unknown","course":"14.73x","ndays":2,"nchapters":0,"nplay":0,"nevents":3,"certified":0,"pA":0.756616,"pB":0.013136},{"id":"MHxPC130510356|MITx/14.73x/2013_Spring","split":"test","country":"Other Europe","loe":"Bachelor's","yob":1987,"gender":"m","course":"14.73x","ndays":32,"nchapters":12,"nplay":224,"nevents":3646,"certified":1,"pA":0.789181,"pB":0.964535},{"id":"MHxPC130513441|HarvardX/CS50x/2012","split":"test","country":"Other North & Central Amer., Caribbean","loe":"Bachelor's","yob":1965,"gender":"m","course":"CS50x","ndays":5,"nchapters":2,"nplay":0,"nevents":33,"certified":0,"pA":0.286638,"pB":0.052142},{"id":"MHxPC130516955|HarvardX/CS50x/2012","split":"test","country":"Portugal","loe":"Secondary","yob":1991,"gender":"m","course":"CS50x","ndays":45,"nchapters":11,"nplay":0,"nevents":264,"certified":1,"pA":0.372665,"pB":0.928288},{"id":"MHxPC130521175|MITx/6.00x/2012_Fall","split":"test","country":"United States","loe":"Master's","yob":1972,"gender":"f","course":"6.00x","ndays":1,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.474851,"pB":0.003467},{"id":"MHxPC130521814|HarvardX/ER22x/2013_Spring","split":"test","country":"Canada","loe":"Secondary","yob":1983,"gender":"m","course":"ER22x","ndays":2,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.49123,"pB":0.022413},{"id":"MHxPC130524823|MITx/8.MReV/2013_Summer","split":"test","country":"Other Middle East/Central Asia","loe":"Secondary","yob":1994,"gender":"m","course":"8.MReV","ndays":1,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.506156,"pB":0.006148},{"id":"MHxPC130527559|MITx/14.73x/2013_Spring","split":"test","country":"France","loe":"Master's","yob":1987,"gender":"f","course":"14.73x","ndays":66,"nchapters":12,"nplay":368,"nevents":3827,"certified":1,"pA":0.772408,"pB":0.992286},{"id":"MHxPC130528847|HarvardX/CB22x/2013_Spring","split":"test","country":"China","loe":"Unknown","yob":1988,"gender":"Unknown","course":"CB22x","ndays":1,"nchapters":0,"nplay":0,"nevents":4,"certified":0,"pA":0.205699,"pB":0.003999},{"id":"MHxPC130528921|MITx/6.002x/2012_Fall","split":"test","country":"Other South America","loe":"Secondary","yob":1991,"gender":"m","course":"6.002x","ndays":2,"nchapters":1,"nplay":2,"nevents":22,"certified":0,"pA":0.4669,"pB":0.043226},{"id":"MHxPC130529729|HarvardX/PH207x/2012_Fall","split":"test","country":"United States","loe":"Unknown","yob":1989,"gender":"m","course":"PH207x","ndays":1,"nchapters":0,"nplay":0,"nevents":1,"certified":0,"pA":0.517412,"pB":0.005008},{"id":"MHxPC130529800|HarvardX/CS50x/2012","split":"test","country":"Canada","loe":"Secondary","yob":1991,"gender":"m","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.1777,"pB":0.004847},{"id":"MHxPC130531802|HarvardX/PH278x/2013_Spring","split":"test","country":"Other Middle East/Central Asia","loe":"Bachelor's","yob":1987,"gender":"f","course":"PH278x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.340662,"pB":0.02308},{"id":"MHxPC130534743|MITx/6.00x/2012_Fall","split":"test","country":"Russian Federation","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.00x","ndays":77,"nchapters":12,"nplay":603,"nevents":8639,"certified":1,"pA":0.743396,"pB":0.981785},{"id":"MHxPC130535494|MITx/3.091x/2012_Fall","split":"test","country":"Egypt","loe":"Secondary","yob":1995,"gender":"m","course":"3.091x","ndays":1,"nchapters":2,"nplay":0,"nevents":33,"certified":0,"pA":0.413134,"pB":0.046896},{"id":"MHxPC130539327|HarvardX/PH207x/2012_Fall","split":"test","country":"Other Africa","loe":"Bachelor's","yob":1989,"gender":"f","course":"PH207x","ndays":19,"nchapters":14,"nplay":109,"nevents":2226,"certified":1,"pA":0.522388,"pB":0.904683},{"id":"MHxPC130540953|HarvardX/CS50x/2012","split":"test","country":"Unknown/Other","loe":"Master's","yob":1987,"gender":"m","course":"CS50x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.032777,"pB":0.002587},{"id":"MHxPC130542027|HarvardX/PH207x/2012_Fall","split":"test","country":"Other Africa","loe":"Master's","yob":1976,"gender":"m","course":"PH207x","ndays":55,"nchapters":16,"nplay":1013,"nevents":7229,"certified":1,"pA":0.574444,"pB":0.985304},{"id":"MHxPC130544418|HarvardX/PH278x/2013_Spring","split":"test","country":"India","loe":"Master's","yob":1986,"gender":"m","course":"PH278x","ndays":1,"nchapters":0,"nplay":0,"nevents":2,"certified":0,"pA":0.499257,"pB":0.026791},{"id":"MHxPC130545195|MITx/8.02x/2013_Spring","split":"test","country":"United Kingdom","loe":"Unknown","yob":1988,"gender":"Unknown","course":"8.02x","ndays":2,"nchapters":1,"nplay":3,"nevents":51,"certified":0,"pA":0.624746,"pB":0.012621},{"id":"MHxPC130546222|MITx/6.00x/2013_Spring","split":"test","country":"Other Middle East/Central Asia","loe":"Secondary","yob":1992,"gender":"m","course":"6.00x","ndays":4,"nchapters":1,"nplay":2,"nevents":45,"certified":0,"pA":0.428843,"pB":0.021308},{"id":"MHxPC130547495|MITx/8.02x/2013_Spring","split":"test","country":"United States","loe":"Unknown","yob":1988,"gender":"Unknown","course":"8.02x","ndays":1,"nchapters":1,"nplay":3,"nevents":56,"certified":0,"pA":0.463178,"pB":0.008559},{"id":"MHxPC130549004|MITx/6.002x/2012_Fall","split":"test","country":"India","loe":"Bachelor's","yob":1989,"gender":"m","course":"6.002x","ndays":2,"nchapters":1,"nplay":2,"nevents":22,"certified":0,"pA":0.529279,"pB":0.050652},{"id":"MHxPC130550828|HarvardX/CB22x/2013_Spring","split":"test","country":"Unknown/Other","loe":"Bachelor's","yob":1983,"gender":"f","course":"CB22x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.032614,"pB":0.00264},{"id":"MHxPC130559219|HarvardX/ER22x/2013_Spring","split":"test","country":"Other Middle East/Central Asia","loe":"Bachelor's","yob":1980,"gender":"m","course":"ER22x","ndays":0,"nchapters":0,"nplay":0,"nevents":0,"certified":0,"pA":0.518593,"pB":0.023149},{"id":"MHxPC130561696|MITx/6.002x/2013_Spring","split":"test","country":"Other Africa","loe":"Unknown","yob":1988,"gender":"Unknown","course":"6.002x","ndays":1,"nchapters":3,"nplay":5,"nevents":28,"certified":0,"pA":0.583982,"pB":0.047382},{"id":"MHxPC130562418|MITx/6.00x/2012_Fall","split":"test","country":"United States","loe":"Bachelor's","yob":1969,"gender":"m","course":"6.00x","ndays":4,"nchapters":2,"nplay":13,"nevents":80,"certified":0,"pA":0.37491,"pB":0.016218},{"id":"MHxPC130565425|HarvardX/CS50x/2012","split":"test","country":"Other Africa","loe":"Secondary","yob":1986,"gender":"m","course":"CS50x","ndays":0,"nchapters":1,"nplay":0,"nevents":0,"certified":0,"pA":0.243398,"pB":0.030587},{"id":"MHxPC130566396|HarvardX/ER22x/2013_Spring","split":"test","country":"Other South America","loe":"Master's","yob":1980,"gender":"m","course":"ER22x","ndays":1,"nchapters":2,"nplay":0,"nevents":9,"certified":0,"pA":0.597165,"pB":0.113203},{"id":"MHxPC130573489|HarvardX/PH207x/2012_Fall","split":"test","country":"Other Middle East/Central Asia","loe":"Bachelor's","yob":1985,"gender":"m","course":"PH207x","ndays":7,"nchapters":2,"nplay":89,"nevents":367,"certified":0,"pA":0.470558,"pB":0.037929},{"id":"MHxPC130574955|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Secondary","yob":1988,"gender":"m","course":"CS50x","ndays":0,"nchapters":4,"nplay":0,"nevents":0,"certified":0,"pA":0.220081,"pB":0.032735},{"id":"MHxPC130576711|HarvardX/CS50x/2012","split":"test","country":"United States","loe":"Bachelor's","yob":1981,"gender":"f","course":"CS50x","ndays":0,"nchapters":3,"nplay":0,"nevents":0,"certified":0,"pA":0.204271,"pB":0.02906},{"id":"MHxPC130578295|HarvardX/ER22x/2013_Spring","split":"test","country":"India","loe":"Secondary","yob":1993,"gender":"f","course":"ER22x","ndays":24,"nchapters":33,"nplay":0,"nevents":2050,"certified":1,"pA":0.688445,"pB":0.99867},{"id":"MHxPC130583031|MITx/3.091x/2012_Fall","split":"test","country":"United States","loe":"Doctorate","yob":1970,"gender":"m","course":"3.091x","ndays":1,"nchapters":0,"nplay":0,"nevents":4,"certified":0,"pA":0.555377,"pB":0.005622},{"id":"MHxPC130583791|HarvardX/CS50x/2012","split":"test","country":"Other Africa","loe":"Doctorate","yob":1990,"gender":"f","course":"CS50x","ndays":3,"nchapters":2,"nplay":0,"nevents":10,"certified":0,"pA":0.305762,"pB":0.031313},{"id":"MHxPC130595677|HarvardX/PH278x/2013_Spring","split":"test","country":"United Kingdom","loe":"Secondary","yob":1989,"gender":"m","course":"PH278x","ndays":3,"nchapters":0,"nplay":0,"nevents":4,"certified":0,"pA":0.51619,"pB":0.030193},{"id":"MHxPC130596096|MITx/14.73x/2013_Spring","split":"test","country":"United States","loe":"Master's","yob":1985,"gender":"f","course":"14.73x","ndays":69,"nchapters":12,"nplay":1342,"nevents":10973,"certified":1,"pA":0.72965,"pB":0.99646},{"id":"MHxPC130597558|MITx/8.02x/2013_Spring","split":"test","country":"India","loe":"Unknown","yob":1988,"gender":"Unknown","course":"8.02x","ndays":2,"nchapters":5,"nplay":4,"nevents":35,"certified":0,"pA":0.576452,"pB":0.023712}]
+};
+
+</script>
+<script>
+/* =========================================================================
+   SITE DATA — الملف الوحيد اللي بيتعدل لما الأرقام تتغير.
+   كل رقم على الصفحة بييجي من هنا. مش محتاج تلمس أي حاجة تانية.
+   _placeholder: true  =>  الصفحة بتطلع تاج صغير "أرقام مؤقتة".
+   خليها false أول ما أرقام التشغيل النهائي تيجي.
+   ========================================================================= */
+window.SITE_DATA = {
+
+  meta: {
+    _placeholder: false,
+    updated: "2026-12-20",
+    note: "أرقام الموديلين مؤقتة لحد آخر تشغيل للنوتبوك بعد التعديلات."
+  },
+
+  headline: { rows: 641138, students: 476532, certified: 17687, certRate: 2.76 },
+
+  /* صف واحد من الداتا: طالب واحد في تشغيل كورس واحد.
+     kind: pre = معروف وقت التسجيل · post = بيحصل بعد ما الكورس يبدأ · meta = أعمدة إدارية */
+  row: {
+    columns: [
+      { k:"index",            v:"41233",                    kind:"meta" },
+      { k:"course_id",        v:"HarvardX/PH125.1x/2013_Jan", kind:"pre" },
+      { k:"userid_DI",        v:"MHxPC130441633",           kind:"pre"  },
+      { k:"final_cc_cname_DI",v:"United States",            kind:"pre"  },
+      { k:"LoE_DI",           v:"Bachelor's Degree",        kind:"pre"  },
+      { k:"YoB",              v:"1985",                     kind:"pre"  },
+      { k:"gender",           v:"m",                        kind:"pre"  },
+      { k:"start_time_DI",    v:"3/1/2013",                 kind:"pre"  },
+      { k:"registered",       v:"1",                        kind:"pre"  },
+      { k:"viewed",           v:"1",                        kind:"post" },
+      { k:"explored",         v:"1",                        kind:"post" },
+      { k:"certified",        v:"1",                        kind:"post" },
+      { k:"grade",            v:"0.87",                     kind:"post" },
+      { k:"last_event_DI",    v:"5/6/2013",                 kind:"post" },
+      { k:"ndays_act",        v:"43",                       kind:"post" },
+      { k:"nchapters",        v:"16",                       kind:"post" },
+      { k:"nplay_video",      v:"418",                      kind:"post" },
+      { k:"nevents",          v:"4513",                     kind:"post" },
+      { k:"nforum_posts",     v:"2",                        kind:"post" },
+      { k:"roles",            v:"",                         kind:"meta" },
+      { k:"incomplete_flag",  v:"0",                        kind:"meta" },
+      { k:"Random",           v:"0.732",                    kind:"meta" }
+    ]
+  },
+
+  funnel: [
+    { key:"registered", label:"سجّل",          label_en:"Registered", n:641138, cls:"b1" },
+    { key:"viewed",     label:"شاف المحتوى",   label_en:"Viewed",     n:400262, cls:"b2" },
+    { key:"explored",   label:"استكشف",        label_en:"Explored",   n:39686,  cls:"b3" },
+    { key:"certified",  label:"خد شهادة",      label_en:"Certified",  n:17687,  cls:"b4" }
+  ],
+
+  /* وسيط (median) لكل مجموعة — اللي خد شهادة مقابل اللي لأ */
+  medians: [
+    { key:"ndays_act",   label:"أيام نشاط",     label_en:"Active days",     unit:"يوم",   unit_en:"days",   cert:43,   nocert:1  },
+    { key:"nchapters",   label:"شباتر مفتوحة",  label_en:"Chapters opened", unit:"شابتر", unit_en:"chapters", cert:16,   nocert:1  },
+    { key:"nevents",     label:"تفاعلات (events)", label_en:"Events",        unit:"حدث",   unit_en:"events", cert:4510, nocert:3  },
+    { key:"nplay_video", label:"مرات تشغيل فيديو", label_en:"Video plays",   unit:"مرة",   unit_en:"plays",  cert:240,  nocert:0  }
+  ],
+
+  models: {
+    placeholder: false,
+    a: {
+      name:"تسجيل بس (A)",
+      name_en:"Registration only (A)",
+      tag:"متاح وقت التسجيل",
+      tag_en:"Known at registration",
+      auc:0.7387,
+      f1:"—",
+      r2:"0.0286",
+      feats:["course","country","LoE","gender","YoB"]
+    },
+    b: {
+      name:"تسجيل + تفاعل (B)",
+      name_en:"Registration + engagement (B)",
+      tag:"بيشوف السلوك أثناء الكورس",
+      tag_en:"Sees behaviour during the course",
+      auc:0.9943,
+      f1:"0.602",
+      r2:"0.7604",
+      feats:["A +","nevents","ndays_act","nplay_video","nchapters","nforum_posts"]
+    }
+  }
+
+};
+
+</script>
+<script>
+/* =========================================================
+   i18n — Arabic (default) + English. Technical terms stay Latin.
+   ========================================================= */
+window.I18N = {
+  ar: {
+    "brand": "مين بيكمّل؟",
+    "nav.start": "البداية", "nav.data": "١ · الداتا", "nav.who": "٢ · مين بيكمّل",
+    "nav.models": "٣ · الموديلين", "nav.game": "٤ · فريقك", "nav.close": "الختام",
+    "ctrl.theme": "الوضع", "ctrl.lang": "EN",
+
+    "hero.kicker": "Big Data Analytics · PySpark",
+    "hero.h1a": "641 ألف سجّلوا.",
+    "hero.h1b": "17 ألف بس خلصوا.",
+    "hero.h1c": "مين فيهم هيكمّل؟",
+    "hero.sub": "داتا HarvardX و MITx: كل صف فيها طالب في كورس. الموقع ده بيحكي اللي الداتا قالته عن السؤال ده، وفي الآخر بتلعبها بنفسك ضد الموديل.",
+    "hero.k1": "تسجيل في الداتا", "hero.k2": "طالب مختلف", "hero.k3": "خدوا شهادة", "hero.k4": "نسبة اللي خلصوا",
+    "hero.dotnote": "كل مربع = ١٠٠ تسجيل · <b>٣ مربعات بس</b> وصلوا لشهادة",
+    "hero.scroll": "انزل معايا، الحكاية أربع محطات وبعدها اللعبة",
+
+    "data.kicker": "المحطة ١ · الداتا",
+    "data.h2": "الصف الواحد معناه إيه؟",
+    "data.lead": "صف واحد = <b>طالب واحد في تشغيل واحد لكورس</b>. مش طالب، ومش كورس: الاتنين مع بعض. عشان كده نفس الطالب ممكن يتكرر عشر مرات، كل مرة في كورس مختلف.",
+    "data.cols": "22 عمود",
+    "data.rowfoot": "اللي بالبرتقالي ده اللي بيحصل بعد ما الكورس يبدأ",
+    "fact.rows": "صف", "fact.students": "طالب", "fact.cols": "عمود", "fact.courses": "كورس",
+    "fact.runs": "تشغيل كورس", "fact.period": "الفترة",
+    "funnel.title": "القمع: من التسجيل للشهادة",
+    "funnel.note": "من كل ١٠٠ سجّلوا، أقل من ٣ خدوا شهادة. ده مش فشل حد، ده طبيعة الكورسات المفتوحة.",
+
+    "who.kicker": "المحطة ٢ · مين بيكمّل",
+    "who.h2": "اللي خدوا شهادة عملوا إيه مختلف؟",
+    "who.lead": "قارنّا الوسيط (median) بين اللي خدوا شهادة واللي لأ. الوسيط مش المتوسط: رقم في النص بالظبط، عشان شوية طلبة شغالين جدًا ميخلّوش الرقم يكدب.",
+    "who.verdict": "الفرق مش صغير، الفرق <b>عشرات الأضعاف</b>. اللي خد شهادة كان بيدخل المنصة عشرات المرات، وبيفتح شباتر، وبيتفرج على فيديوهات. اللي لأ، سجّل وقفل.",
+
+    "models.kicker": "المحطة ٣ · الموديلين",
+    "models.h2": "نجرّب نتوقعها بمعلومتين مختلفتين",
+    "models.lead": "جرّبنا نفس الموديل مرتين. مرة بمعرفة <b>وقت التسجيل بس</b>، ومرة كمان بسلوك الطالب <b>أثناء الكورس</b>. الفرق بين النتيجتين هو المشروع كله.",
+    "models.honestT": "نقولها بصراحة قبل ما حد يسأل",
+    "models.honestP": "الموديل القوي بيشوف سلوك حصل <b>أثناء</b> الكورس، يعني بيوصف النتيجة أكتر ما بيتوقعها. الموديل الضعيف هو اللي تقدر تعرفه <b>قبل</b> ما الكورس يبدأ. الرقمين حقيقيين، والفرق بينهم هو اللي بيقول: التسجيل لوحده مبيقولش حاجة، اللي بيقول هو اللي عمله.",
+
+    "game.kicker": "المحطة ٤ · اللعبة",
+    "game.h2": "بورد كل دور: لاعبين وحكم واحد",
+    "game.lead": "كل بورد ١٢ طالب حقيقيين من الـtest split، ومفيش كارت بيتكرر. على وش كل كارت <b>بيانات التسجيل بس</b>: البلد، المؤهل، سنة الميلاد، الكورس. منها اختار <b>٤</b> متوقع إنهم كمّلوا وخدوا شهادة. بعد ما تختار، <b>الموديل بيحكم</b>: يقول رأيه في كل اختيار من نفس البيانات، والحقيقة من الداتا تبان معاها — وأرقام التفاعل تتكشف ساعتها. النتيجة من ٤ في كل بورد، والبادل بيتنقل، وأول واحد يوصل <b>١٠</b> نقطة يكسب الماتش.",
+    "hud.points": "نقطة", "hud.opens": "كروت مفتوحة", "hud.picks": "اختياراتك",
+    "team.you": "إنت", "team.guest": "الضيف", "team.model": "الموديل",
+    "btn.lock": "ثبّت الفرق", "btn.locked": "الفرق اتثبّتت", "btn.new": "جولة جديدة",
+
+    "close.t1": "اللي بيفرق <em>مش مين هو</em>.",
+    "close.t2": "اللي بيفرق هو <span class=\"hl\">اللي عمله</span>.",
+    "close.name": "",
+    "close.course": "Big Data Analytics · Spark RDD & DataFrames",
+    "close.dataset": "HarvardX / MITx person-course dataset · 2012–2013",
+    "close.src": "HarvardX-MITx person-course academic year 2013 de-identified dataset · 641,138 rows · 22 columns",
+    "close.tiny": "الأرقام كلها من النوتبوك: PySpark على الداتا الكاملة، والكود هو الدليل تحت كل رقم.",
+
+    "ph.models": "أرقام مؤقتة — بتتحدّث بآخر تشغيل للنوتبوك",
+    "ph.pool": "كروت تجريبية — بتتبدل بطلبة حقيقيين من الـtest split",
+    "card.loe": "مؤهل", "card.born": "ميلاد", "card.days": "أيام نشاط", "card.chapters": "شباتر",
+    "card.videos": "فيديوهات", "card.events": "أحداث",
+    "card.open": "افتح · 250", "card.pick": "اختاره", "card.picked": "✓ اختيته", "card.verdict.ok": "الحكم: صح ✓", "card.verdict.bad": "الحكم: غلط ✗", "card.cert": "خد شهادة ✓", "card.nocert": "من غير شهادة",
+    "model.auc": "AUC · توقع الشهادة", "model.r2": "توقع الدرجة (R²)", "model.feats": "عدد الميزات",
+    "res.you": "إنت", "res.guest": "الضيف", "res.model": "الموديل",
+    "res.hits": "شهادات في فريقك", "res.left": "باقي", "res.pts": "نقطة", "res.cards": "كروت", "res.noreveal": "من غير كشف",
+    "res.legend": "أمبر = اختيارك|✓ = خد شهادة فعلاً|صح/غلط = حكم الموديل على اختيارك|••• بتتفتح بعد الكشف|كل الكروت من الـtest split",
+    "match.round": "الجولة", "match.target": "أول واحد يوصل ١٠",
+    "match.win.guest": "الضيف كسب الماتش", "match.win.model": "الموديل كسب الماتش", "match.win.line": "{n} كسب الماتش",
+    "match.final": "الماتش بين اللاعبين الاتنين، كل واحد ببورد لوحده — والحكم الموديل: ١٢ كارت في كل بورد من الـtest split، ومفيش كارت بيتكرر.",
+    "match.newmatch": "ماتش جديد", "match.tie": "تعادل — جولة فاصلة",
+    "setup.title": "قبل ما نبدأ: اسم اللاعبين",
+    "setup.note": "كل لاعب بيلعب بورد لوحده: ١٢ كارت بأرقامهم قدامك، وبتختار ٤. الاسمين بيظهروا في كل لوحة نتائج. لو سيبت الاسم فاضي، هنكتب \"اللاعب ١\" و\"اللاعب ٢\".",
+    "setup.you": "اسم اللاعب الأول", "setup.co": "اسم اللاعب التاني", "setup.start": "يلا نبدأ",
+    "player.1": "اللاعب ١", "player.2": "اللاعب ٢",
+    "match.turn": "الدور", "hud.turn": "بيلعب دلوقتي",
+    "btn.nextturn": "دور اللاعب التاني", "btn.final": "النتيجة النهائية", "btn.nextturn.name": "دور {n}",
+    "match.tie.name": "تعادل", "match.tie.line": "تعادل — مفيش فايز",
+    "win.label": "الماتش خلص", "win.close": "شوف الكروت",
+    "res.judge.title": "حكم الموديل:", "res.judge": "طابق الحقيقة في {k} من {s} من اختياراتك.",
+    "win.acc": "سجل الحكم: طابق الحقيقة في {h} من {p} اختيار حكم عليهم — غلط في {e}٪.",
+    "team.label": "الفريق", "team.site": "الموقع واللعبة: يوسف حمدي ومحمود بدران",
+    "res.random": "تخمين عشوائي في الجولة دي ≈ {e} من {s} ({c} فائز من {n})",
+    "res.msg": "أرقام التفاعل اللي ظهرت دلوقتي هي اللي بتفرق فعلاً — وهي اللي مش متاحة قبل الكشف. الحكم بيقرا بيانات التسجيل بس، وعشان كده بيغلط أحياناً: دقته لوحده AUC {auc}.",
+    "res.msg.win": "قراية قوية. اللي خدوا شهادة عندهم تفاعل أعلى بكتير، والحكم نفسه بيغلط أحياناً لأن بيانات التسجيل لوحدها ضعيفة (AUC {auc}).",
+
+    "ph.missing": "مفيش بيانات طلبة في الملف لسه."
+  },
+
+  en: {
+    "brand": "Who finishes?",
+    "nav.start": "Start", "nav.data": "1 · The data", "nav.who": "2 · Who finishes",
+    "nav.models": "3 · The models", "nav.game": "4 · Your team", "nav.close": "Close",
+    "ctrl.theme": "Theme", "ctrl.lang": "AR",
+
+    "hero.kicker": "Big Data Analytics · PySpark",
+    "hero.h1a": "641,000 enrolled.",
+    "hero.h1b": "Only 17,000 finished.",
+    "hero.h1c": "Who are they?",
+    "hero.sub": "HarvardX and MITx data: every row is one student in one course. This site tells what the data says about that question, and at the end you play it yourself against the model.",
+    "hero.k1": "registrations", "hero.k2": "distinct students", "hero.k3": "certificates earned", "hero.k4": "certification rate",
+    "hero.dotnote": "Each square = 100 registrations · <b>only 3</b> reached a certificate",
+    "hero.scroll": "Scroll: four stations, then the game",
+
+    "data.kicker": "Station 1 · The data",
+    "data.h2": "What is one row?",
+    "data.lead": "One row = <b>one student in one course run</b>. Not a student, not a course: both together. That is why the same student can appear ten times, once per course.",
+    "data.cols": "22 columns",
+    "data.rowfoot": "Amber fields happen after the course starts",
+    "fact.rows": "rows", "fact.students": "students", "fact.cols": "columns", "fact.courses": "courses",
+    "fact.runs": "course runs", "fact.period": "period",
+    "funnel.title": "The funnel: registration to certificate",
+    "funnel.note": "Out of every 100 registrations, fewer than 3 earned a certificate. That is not failure; it is how open courses work.",
+
+    "who.kicker": "Station 2 · Who finishes",
+    "who.h2": "What did the ones who finished do differently?",
+    "who.lead": "We compared medians between students who certified and students who did not. The median is not the average: it is the middle value, so a few heavy users cannot distort it.",
+    "who.verdict": "The gap is not small, it is <b>tens of times</b>. Those who certified came back dozens of times, opened chapters, watched videos. The rest signed up and left.",
+
+    "models.kicker": "Station 3 · The models",
+    "models.h2": "Predicting with two kinds of information",
+    "models.lead": "We ran the same model twice: once with <b>registration data only</b>, once with the student's behaviour <b>during the course</b>. The gap between the two results is the whole project.",
+    "models.honestT": "Said plainly, before anyone asks",
+    "models.honestP": "The strong model sees behaviour that happened <b>during</b> the course, so it describes the outcome more than it predicts it. The weak model is what you can know <b>before</b> the course starts. Both numbers are real, and the gap between them says: registration alone tells you nothing; what someone did is what tells you.",
+
+    "game.kicker": "Station 4 · The game",
+    "game.h2": "A board per turn: two players, one judge",
+    "game.lead": "Each board is 12 real students from the test split, no card repeated. Every card shows <b>registration facts only</b>: country, education, birth year, course. From those, pick the <b>4</b> you expect went on to certify. After you pick, <b>the model judges</b>: it gives its call on each pick from the same facts, the truth from the data appears next to it, and the engagement numbers are revealed. Each board scores out of 4, the board alternates, and the first to <b>10</b> points wins the match.",
+    "hud.points": "points", "hud.opens": "cards opened", "hud.picks": "your picks",
+    "team.you": "You", "team.guest": "Guest", "team.model": "Model",
+    "btn.lock": "Lock the teams", "btn.locked": "Teams locked", "btn.new": "New round",
+
+    "close.t1": "What matters is <em>not who they are</em>.",
+    "close.t2": "What matters is <span class=\"hl\">what they did</span>.",
+    "close.name": "",
+    "close.course": "Big Data Analytics · Spark RDD & DataFrames",
+    "close.dataset": "HarvardX / MITx person-course dataset · 2012–2013",
+    "close.src": "HarvardX-MITx person-course academic year 2013 de-identified dataset · 641,138 rows · 22 columns",
+    "close.tiny": "Every number comes from the notebook: PySpark on the full data, with the code as the proof under each one.",
+
+    "ph.models": "Provisional numbers — updated with the final notebook run",
+    "ph.pool": "Sample cards — replaced by real students from the test split",
+    "card.loe": "Education", "card.born": "Born", "card.days": "Active days", "card.chapters": "Chapters",
+    "card.videos": "Video plays", "card.events": "Events",
+    "card.open": "Open · 250", "card.pick": "Pick", "card.picked": "✓ Picked", "card.verdict.ok": "Judge: right ✓", "card.verdict.bad": "Judge: wrong ✗", "card.cert": "Certified ✓", "card.nocert": "No certificate",
+    "model.auc": "AUC · certificate", "model.r2": "Grade (R²)", "model.feats": "Features",
+    "res.you": "You", "res.guest": "Guest", "res.model": "Model",
+    "res.hits": "certificates in your team", "res.left": "left", "res.pts": "pts", "res.cards": "cards", "res.noreveal": "no reveals",
+    "res.legend": "Amber = your pick|✓ = really certified|right/wrong = the judge call on your pick|••• revealed after the pick|all cards from the test split",
+    "match.round": "Round", "match.target": "first to 10",
+    "match.win.guest": "The guest team wins the match", "match.win.model": "The model wins the match", "match.win.line": "{n} wins the match",
+    "match.final": "The match is between the two players, one board each, and the model only judges: 12 cards per board from the test split, no card repeated.",
+    "match.newmatch": "New match", "match.tie": "Level — one more round decides it",
+    "setup.title": "Before we start: name the players",
+    "setup.note": "Each player gets their own board: 12 cards with their numbers in front of you, and you pick 4. Both names show on every scoreboard. Leave a name blank and we use \"Player 1\" and \"Player 2\".",
+    "setup.you": "First player's name", "setup.co": "Second player's name", "setup.start": "Start the match",
+    "player.1": "Player 1", "player.2": "Player 2",
+    "match.turn": "Turn", "hud.turn": "playing now",
+    "btn.nextturn": "Second player's turn", "btn.final": "Final score", "btn.nextturn.name": "{n}'s turn",
+    "match.tie.name": "Level", "match.tie.line": "Level — no winner",
+    "win.label": "Match over", "win.close": "Back to the board",
+    "res.judge.title": "The judge:", "res.judge": "matched the truth on {k} of {s} of your picks.",
+    "win.acc": "The judge record: matched the truth on {h} of {p} picks it ruled on — wrong on {e}%.",
+    "team.label": "Team", "team.site": "Site and game: Youssef Hamdy and Mahmoud Badran",
+    "res.random": "Random guessing this round ≈ {e} of {s} ({c} certified of {n})",
+    "res.msg": "The engagement numbers that just appeared are what actually separates them, and they are exactly what nobody can see before the reveal. The judge rules from registration data alone, which is why it is sometimes wrong: its own AUC is {auc}.",
+    "res.msg.win": "Strong reading. Those who certified have far higher engagement, and even the judge gets some wrong because registration data alone is weak (AUC {auc}).",
+
+    "ph.missing": "No student data in the file yet."
+  }
+};
+
+window.LANG = 'ar';
+
+window.t = function (key, vars) {
+  const dict = window.I18N[window.LANG] || window.I18N.ar;
+  let s = dict[key];
+  if (s == null) s = (window.I18N.ar[key] || key);
+  if (vars) Object.keys(vars).forEach(k => { s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]); });
+  return s;
+};
+
+window.applyLang = function (lang) {
+  window.LANG = lang;
+  const html = document.documentElement;
+  html.setAttribute('lang', lang);
+  html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (key === 'close.name' && lang === 'en') el.setAttribute('dir', 'ltr');
+    el.innerHTML = t(key);
+  });
+  const lbl = document.getElementById('langLbl');
+  if (lbl) lbl.textContent = lang === 'ar' ? 'EN' : 'AR';
+  try { localStorage.setItem('bd_lang', lang); } catch (e) {}
+  if (window.__rerender) window.__rerender();
+};
+
+window.applyTheme = function (theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  /* الأيقونة بتتبدل بالـCSS حسب data-theme */
+  try { localStorage.setItem('bd_theme', theme); } catch (e) {}
+};
+
+window.__bootPrefs = function () {
+  let lang = 'ar', theme = 'dark';
+  try {
+    lang = localStorage.getItem('bd_lang') || 'ar';
+    theme = localStorage.getItem('bd_theme') || 'dark';
+  } catch (e) {}
+  window.applyTheme(theme);
+  window.applyLang(lang);
+};
+
+</script>
+<script>
+/* =========================================================
+   app.js — كل الرسم والتفاعل. كل النصوص من i18n.js (t()).
+   ========================================================= */
+(function () {
+  const D = window.SITE_DATA || {};
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const fmt = n => Number(n).toLocaleString('en-US');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const isAr = () => window.LANG === 'ar';
+
+  /* ---------- hero counters from data ---------- */
+  (function () {
+    const h = D.headline || {};
+    const k = $$('.kpi b[data-count]');
+    if (k[0] && h.rows) k[0].dataset.count = h.rows;
+    if (k[1] && h.students) k[1].dataset.count = h.students;
+    if (k[2] && h.certified) k[2].dataset.count = h.certified;
+    if (k[3] && h.certRate != null) { k[3].dataset.count = h.certRate; k[3].dataset.dec = '2'; k[3].dataset.suffix = '%'; }
+  })();
+
+  /* ---------- hero 100 dots ---------- */
+  (function () {
+    const box = $('#dots'); if (!box || box.childElementCount) return;
+    const lit = new Set([23, 58, 87]);
+    for (let i = 0; i < 100; i++) {
+      const d = document.createElement('i');
+      if (lit.has(i)) d.className = 'on';
+      d.style.animationDelay = (i * 12) + 'ms';
+      box.appendChild(d);
+    }
+  })();
+
+  /* ---------- station 1: the row ---------- */
+  function renderRow() {
+    const box = $('#rowcells'); if (!box) return;
+    box.innerHTML = '';
+    D.row.columns.forEach((c, i) => {
+      const d = el('div', 'cell' + (c.kind === 'post' ? ' hot' : c.kind === 'meta' ? ' dimc' : ''));
+      d.style.animationDelay = (i * 45) + 'ms';
+      d.innerHTML = '<span class="k ltr">' + c.k + '</span><span class="v ltr">' + c.v + '</span>';
+      box.appendChild(d);
+    });
+  }
+
+  /* ---------- funnel ---------- */
+  function renderFunnel() {
+    const box = $('#funnel'); if (!box) return;
+    box.innerHTML = '';
+    const top = D.funnel[0].n;
+    D.funnel.forEach(f => {
+      const pct = (100 * f.n / top);
+      const row = el('div', 'fstage');
+      row.innerHTML = '<div class="lab"><b>' + (isAr() ? f.label : (f.label_en || f.label)) + '</b><span class="num">' + fmt(f.n) + '</span></div>' +
+        '<div class="track"><div class="bar ' + f.cls + '" data-w="' + pct.toFixed(2) + '"></div></div>' +
+        '<div class="fpct num">' + pct.toFixed(2) + '%</div>';
+      box.appendChild(row);
+    });
+    armBars(box);
+  }
+
+  /* ---------- station 2: medians ---------- */
+  function renderCmp() {
+    const box = $('#cmp'); if (!box) return;
+    box.innerHTML = '';
+    D.medians.forEach(m => {
+      const max = Math.max(m.cert, m.nocert);
+      const wC = clamp(100 * m.cert / max, 1.5, 100).toFixed(2);
+      const wN = clamp(100 * m.nocert / max, 1.2, 100).toFixed(2);
+      const unit = isAr() ? m.unit : (m.unit_en || m.unit);
+      const label = isAr() ? m.label : (m.label_en || m.label);
+      const row = el('div', 'cmprow');
+      row.innerHTML =
+        '<div class="title"><h3>' + label + ' ' + (m.nocert > 0 ? '<span class="tag ok" dir="ltr" style="margin-inline-start:8px;direction:ltr">×' + (m.cert / m.nocert).toFixed(1) + '</span>' : '<span class="tag mut" dir="ltr" style="margin-inline-start:8px;direction:ltr" title="' + (isAr() ? 'المتوسط عند غير الحاصلين = 0' : 'median for non-certified = 0') + '">—</span>') + '</h3><span class="u">' + unit + ' · median</span></div>' +
+        '<div class="pair">' +
+        '<div class="pbar cert"><span class="who">' + t('card.cert') + '<b class="num">' + fmt(m.cert) + '</b></span><div class="line"><div class="fill" data-w="' + wC + '"></div></div></div>' +
+        '<div class="pbar nocert"><span class="who">' + t('card.nocert') + '<b class="num">' + fmt(m.nocert) + '</b></span><div class="line"><div class="fill" data-w="' + wN + '"></div></div></div>' +
+        '</div>';
+      box.appendChild(row);
+    });
+    armBars(box);
+  }
+
+  /* ---------- station 3: models ---------- */
+  function renderModels() {
+    const box = $('#models-grid'); if (!box) return;
+    const C = 2 * Math.PI * 34;
+    const card = (m, kind) => {
+      const off = (C * (1 - m.auc)).toFixed(1);
+      return '<div class="mcard ' + kind + '">' +
+        '<div class="hd"><span class="name">' + (isAr() ? m.name : (m.name_en || m.name)) + '</span><span class="tag ' + (kind === 'b' ? 'ok' : 'warn') + '">' + (isAr() ? m.tag : (m.tag_en || m.tag)) + '</span></div>' +
+        '<div class="feats">' + m.feats.map(f => '<span class="chip">' + f + '</span>').join('') + '</div>' +
+        '<div class="gauge">' +
+        '<svg width="86" height="86" viewBox="0 0 86 86"><circle class="ring" cx="43" cy="43" r="34"></circle>' +
+        '<circle class="ringv" cx="43" cy="43" r="34" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '" data-off="' + off + '"></circle></svg>' +
+        '<div class="gtxt"><b class="num">' + m.auc.toFixed(3) + '</b><span>' + t('model.auc') + '</span></div>' +
+        '</div>' +
+        '<div class="mnum"><div>' + t('model.r2') + ' <b class="num">' + m.r2 + '</b></div>' + (m.f1 && m.f1 !== '—' ? '<div>F1 <b class="num">' + m.f1 + '</b></div>' : '') + '<div>' + t('model.feats') + ' <b class="num">' + m.feats.length + '</b></div></div>' +
+        '</div>';
+    };
+    let html = '';
+    if (D.models.placeholder) html += '<div style="grid-column:1/-1"><span class="tag warn">' + t('ph.models') + '</span></div>';
+    html += '<div class="models" style="display:contents">' + card(D.models.a, 'a') + card(D.models.b, 'b') + '</div>';
+    box.innerHTML = html;
+    const nums = $('#model-nums');
+    if (nums) nums.innerHTML =
+      '<div>' + t('model.auc') + ' · A <b class="num">' + D.models.a.auc.toFixed(3) + '</b></div>' +
+      '<div>' + t('model.auc') + ' · B <b class="num">' + D.models.b.auc.toFixed(3) + '</b></div>' +
+      '<div>R² · A <b class="num">' + D.models.a.r2 + '</b></div>' +
+      '<div>R² · B <b class="num">' + D.models.b.r2 + '</b></div>';
+    armGauges(box);
+  }
+
+  /* ---------- motion helpers ---------- */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const n = e.target;
+      n.classList.add('in');
+      if (n.dataset.count != null) countUp(n);
+      if (n.dataset.w != null) n.style.width = n.dataset.w + '%';
+      if (n.matches('.ringv')) n.style.strokeDashoffset = n.dataset.off;
+      io.unobserve(n);
+    });
+  }, { threshold: .15, rootMargin: '0px 0px -6% 0px' });
+
+  function ease(t) { return 1 - Math.pow(1 - t, 3); }
+  function countUp(node) {
+    if (node.dataset.done) return; node.dataset.done = '1';
+    const target = parseFloat(node.dataset.count);
+    const dec = parseInt(node.dataset.dec || '0', 10);
+    const suf = node.dataset.suffix || '';
+    const t0 = performance.now(), dur = 1500;
+    const tick = tt => {
+      const p = clamp((tt - t0) / dur, 0, 1), v = target * ease(p);
+      node.textContent = (dec ? v.toFixed(dec) : fmt(Math.round(v))) + suf;
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  function inView(n) {
+    const r = n.getBoundingClientRect();
+    return r.top < window.innerHeight && r.bottom > 0;
+  }
+  function armBars(root) {
+    $$('[data-w]', root).forEach(b => {
+      b.style.width = '0';
+      if (inView(b)) requestAnimationFrame(() => { b.style.width = b.dataset.w + '%'; });
+      else io.observe(b);
+    });
+  }
+  function armGauges(root) {
+    $$('.ringv', root).forEach(g => {
+      g.style.strokeDashoffset = g.getAttribute('stroke-dasharray');
+      if (inView(g)) requestAnimationFrame(() => { g.style.strokeDashoffset = g.dataset.off; });
+      else io.observe(g);
+    });
+  }
+
+  /* ---------- nav + progress ---------- */
+  (function () {
+    const bar = $('#progressbar');
+    const links = $$('.navlinks a');
+    const secs = links.map(a => $(a.getAttribute('href'))).filter(Boolean);
+    const onScroll = () => {
+      const h = document.documentElement;
+      const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+      if (bar) bar.style.width = (p * 100).toFixed(2) + '%';
+      let cur = secs[0];
+      secs.forEach(s => { if (s.getBoundingClientRect().top <= window.innerHeight * 0.4) cur = s; });
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur.id));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    window.__navScroll = onScroll;
+  })();
+
+  /* ================= the game ================= */
+  const SP = window.STUDENT_POOL || {};
+  const ALL = SP.students || [];
+  const POOL = ALL.filter(s => !s.split || s.split === 'test');
+  const SEATS = 4, BUDGET = 1000, OPEN_COST = 250, MAX_OPEN = 4, PER_ROUND = 12, TARGET = 10;
+  const S = {
+    cards: [], picks: { player: new Set(), model: new Set() }, opened: new Set(),
+    points: BUDGET, locked: false, last: null,
+    names: { a: '', b: '' }, started: false, turn: 1, boardNo: 0, used: new Set(),
+    totals: { p1: 0, p2: 0 }, judge: { judged: 0, right: 0 }, over: false
+  };
+
+  const cardsBox = $('#cards'), resultBox = $('#result');
+  const hp = $('#hud-picks'), lockBtn = $('#btn-lock');
+  const nextBtn = $('#btn-next'), finalBtn = $('#btn-final');
+  const shuffle = arr => { const r = arr.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+
+  const keyOf = turn => (turn === 2 ? 'p2' : 'p1');
+  const nameOf = k => ((S.names[k === 'p2' ? 'b' : 'a'] || '').trim()) || t(k === 'p2' ? 'player.2' : 'player.1');
+  const curKey = () => keyOf(S.turn);
+  const curName = () => nameOf(curKey());
+
+  /* بورد جديد: 12 كارت من الـtest split، ومفيش كارت بيتكرر بين البوردين */
+  function dealBoard() {
+    const avail = POOL.filter(s => !S.used.has(s.id));
+    const certs = avail.filter(s => s.certified);
+    const nonc = avail.filter(s => !s.certified);
+    const take = arr => arr.splice(Math.floor(Math.random() * arr.length), 1)[0];
+    const k = 4 + Math.floor(Math.random() * 2);
+    const picked = [];
+    for (let i = 0; i < k && certs.length; i++) picked.push(take(certs));
+    while (picked.length < Math.min(PER_ROUND, avail.length) && (nonc.length || certs.length)) {
+      picked.push(take(nonc.length ? nonc : certs));
+    }
+    picked.forEach(c => S.used.add(c.id));
+    return picked;
+  }
+
+  function newBoard() {
+    S.boardNo++;
+    S.cards = shuffle(dealBoard()).map((c, i) => Object.assign({}, c, { no: i + 1 }));
+    S.picks = { player: new Set(), model: new Set() };
+    S.opened = new Set(); S.locked = false; S.last = null;
+    if (resultBox) { resultBox.classList.remove('show'); resultBox.innerHTML = ''; }
+    if (nextBtn) nextBtn.hidden = true;
+    if (finalBtn) finalBtn.hidden = true;
+    renderWinner(); renderMatch();
+    S.animate = true;
+    renderCards();
+    S.animate = false;
+  }
+
+  /* الموديل بيقرا بيانات الـ12 كلهم بـpB */
+  const modelScore = c => (c.pA != null ? c.pA : (c.pB || 0));
+  const modelPicks = () => S.cards.slice().sort((a, b) => modelScore(b) - modelScore(a)).slice(0, SEATS).map(c => c.id);
+
+  function renderCards() {
+    if (!cardsBox) return;
+    cardsBox.innerHTML = '';
+    S.cards.forEach(c => {
+      const open = S.opened.has(c.id);
+      const cls = ['card'];
+      if (S.picks.player.has(c.id)) cls.push('inGuest');
+      if (S.locked && c.certified && S.picks.player.has(c.id)) cls.push('hitGuest');
+      if (S.locked && S.picks.model.has(c.id)) cls.push('inModel');
+      const card = el('article', cls.join(' '));
+      card.dataset.id = c.id;
+      if (S.animate) { card.style.animation = 'cardin .45s cubic-bezier(.2,.7,.2,1) both'; card.style.animationDelay = (S.cards.indexOf(c) * 25) + 'ms'; }
+      const showEng = S.locked;
+      const eng = (k, v) => '<div><span>' + k + '</span><b>' + (showEng ? fmt(v) : '•••') + '</b></div>';
+      const badges = [];
+      if (S.picks.player.has(c.id)) badges.push('<span class="bdg guest">' + curName() + '</span>');
+      if (S.locked && S.picks.model.has(c.id)) badges.push('<span class="bdg model">' + t('res.model') + '</span>');
+      card.innerHTML =
+        '<div class="ctop"><span class="cdot"></span><span class="cname ltr">' + c.country + '</span><span style="margin-inline-start:auto;color:var(--dim2);font-family:var(--f-mono);font-size:.7rem">#' + c.no + '</span></div>' +
+        '<div class="meta"><div><i>' + t('card.loe') + ':</i> <span class="ltr">' + c.loe + '</span></div><div><i>' + t('card.born') + ':</i> <span class="num">' + c.yob + '</span> · <span class="ltr">' + c.gender + '</span></div></div>' +
+        '<div class="eng">' + eng(t('card.days'), c.ndays) + eng(t('card.chapters'), c.nchapters) + eng(t('card.videos'), c.nplay) + eng(t('card.events'), c.nevents) + '</div>' +
+        '<div class="course">' + c.course + '</div>' +
+        (badges.length ? '<div class="badges">' + badges.join('') + '</div>' : '') +
+        (!S.locked ? '<div class="pickmark">' + (S.picks.player.has(c.id) ? t('card.picked') : t('card.pick')) + '</div>' : '') +
+        (S.locked ? '<div class="cert ' + (c.certified ? 'yes' : 'no') + '">' + t(c.certified ? 'card.cert' : 'card.nocert') + '</div>' : '') +
+        (S.locked && S.picks.player.has(c.id) ? '<div class="verdict ' + (judgeRight(c) ? 'ok' : 'bad') + '">' + t(judgeRight(c) ? 'card.verdict.ok' : 'card.verdict.bad') + '</div>' : '') +
+        (S.locked && c.certified ? '<div class="hit"></div>' : '');
+      card.addEventListener('click', () => { if (!S.locked) togglePick(c.id); });
+      cardsBox.appendChild(card);
+    });
+    if (hp) hp.textContent = S.picks.player.size + '/' + SEATS;
+    if (lockBtn) {
+      lockBtn.disabled = S.locked || S.picks.player.size !== SEATS;
+      lockBtn.innerHTML = t(S.locked ? 'btn.locked' : 'btn.lock');
+    }
+    const ph = $('#pool-ph');
+    if (ph) ph.innerHTML = (SP.placeholder || (D.game && D.game.pool_placeholder)) ? '<span class="tag warn">' + t('ph.pool') + '</span>' : '';
+  }
+
+  /* الحكم: الموديل بيقول رأيه في كل طالب من بيانات التسجيل، والحقيقة من الداتا */
+  const judgeSaysCert = c => (c.pA != null ? c.pA : 0) >= 0.5;
+  const judgeRight = c => judgeSaysCert(c) === !!c.certified;
+
+  /* كل الأرقام قدام اللاعب من الأول: الاختيار قراية، مش فتح */
+  function togglePick(id) {
+    if (S.locked) return;
+    const set = S.picks.player;
+    if (set.has(id)) set.delete(id);
+    else if (set.size < SEATS) set.add(id);
+    renderCards();
+  }
+
+  /* ---------- شريط الماتش: ٣ نتايج ---------- */
+  function renderMatch() {
+    const p1 = $('#tot-p1'), p2 = $('#tot-p2');
+    const l1 = $('#lbl-p1'), l2 = $('#lbl-p2');
+    const tg = $('#match-target'), tn = $('#match-turn'), ht = $('#hud-turn');
+    if (p1) p1.textContent = S.totals.p1;
+    if (p2) p2.textContent = S.totals.p2;
+    if (l1) l1.textContent = nameOf('p1');
+    if (l2) l2.textContent = nameOf('p2');
+    if (tg) tg.textContent = t('match.target');
+    if (tn) tn.textContent = S.boardNo || 1;
+    if (ht) ht.textContent = curName();
+    if (nextBtn) nextBtn.textContent = t('btn.nextturn.name', { n: nameOf(S.turn === 1 ? 'p2' : 'p1') });
+    const nb = $('#btn-new');
+    if (nb) nb.hidden = S.over;
+  }
+
+  function winnerInfo() {
+    const t1 = S.totals.p1, t2 = S.totals.p2;
+    const top = Math.max(t1, t2);
+    const who = [];
+    if (t1 === top) who.push('p1');
+    if (t2 === top) who.push('p2');
+    return { top: top, who: who, tie: who.length > 1 };
+  }
+
+  /* سجل الحكم: كام مرة حكمه على اختيارات اللاعبين طابق الحقيقة */
+  function judgeRecord() {
+    const n = S.judge.judged;
+    const k = S.judge.right;
+    const wrongPct = n ? Math.round(100 * (1 - k / n)) : 0;
+    return { right: k, judged: n, wrongPct: wrongPct };
+  }
+  function accLine() {
+    const a = judgeRecord();
+    return t('win.acc', { h: a.right, p: a.judged, e: a.wrongPct });
+  }
+
+  function renderWinner() {
+    const box = $('#winner');
+    if (!box) return;
+    if (!S.over) { box.classList.remove('show'); box.innerHTML = ''; return; }
+    const w = winnerInfo();
+    const nm = w.tie ? t('match.tie.name') : nameOf(w.who[0]);
+    box.innerHTML =
+      '<div class="wtitle ' + (w.tie ? 'tie' : 'g') + '">' + (w.tie ? t('match.tie.line') : t('match.win.line', { n: nm })) + '</div>' +
+      '<div class="wscore"><b class="g">' + S.totals.p1 + '</b><span class="d">·</span><b class="g2">' + S.totals.p2 + '</b></div>' +
+      '<div class="wacc">' + accLine() + '</div>' +
+      '<div class="wline">' + t('match.final') + '</div>' +
+      '<button class="btn" id="btn-newmatch" type="button">' + t('match.newmatch') + '</button>';
+    if (S.over) fillCelebration();
+    box.classList.add('show');
+    const nb = box.querySelector('#btn-newmatch');
+    if (nb) nb.addEventListener('click', newMatch);
+  }
+
+  /* ---------- احتفال الفوز ---------- */
+  function confettiBurst() {
+    const box = $('#confetti');
+    if (!box) return;
+    const colors = ['#1ee3ff', '#ffb020', '#a06bff', '#7cff6b', '#ff2d78'];
+    let html = '';
+    for (let i = 0; i < 80; i++) {
+      const left = Math.random() * 100, delay = Math.random() * 0.9, dur = 2.2 + Math.random() * 2.2;
+      const size = 6 + Math.random() * 8, col = colors[i % colors.length], rot = Math.round(Math.random() * 360);
+      html += '<i style="left:' + left.toFixed(2) + '%;background:' + col + ';width:' + size.toFixed(0) + 'px;height:' + (size * (0.5 + Math.random())).toFixed(0) + 'px;animation-delay:' + delay.toFixed(2) + 's;animation-duration:' + dur.toFixed(2) + 's;transform:rotate(' + rot + 'deg)"></i>';
+    }
+    box.innerHTML = html;
+  }
+
+  function fillCelebration() {
+    const w = winnerInfo();
+    const nm = $('#win-name'), tot = $('#win-totals'), ln = $('#win-line'), acc = $('#win-acc');
+    if (nm) {
+      nm.textContent = w.tie ? t('match.tie.name') : nameOf(w.who[0]);
+      nm.className = 'cname ' + (w.tie ? 'tie' : 'g');
+    }
+    if (tot) tot.innerHTML =
+      '<div class="ct g"><span>' + nameOf('p1') + '</span><b>' + S.totals.p1 + '</b></div>' +
+      '<div class="ct g2"><span>' + nameOf('p2') + '</span><b>' + S.totals.p2 + '</b></div>';
+    if (acc) acc.textContent = accLine();
+    if (ln) ln.textContent = t('match.final');
+  }
+
+  function showCelebration() {
+    const box = $('#celebrate');
+    if (!box) return;
+    fillCelebration();
+    box.classList.add('show');
+    box.setAttribute('aria-hidden', 'false');
+    confettiBurst();
+  }
+
+  function closeCelebration() {
+    const box = $('#celebrate');
+    if (!box) return;
+    box.classList.remove('show');
+    box.setAttribute('aria-hidden', 'true');
+    const c = $('#confetti'); if (c) c.innerHTML = '';
+  }
+
+  /* ---------- اسم اللاعبين قبل الماتش ---------- */
+  function showSetup(on) {
+    const setup = $('#setup');
+    if (setup) setup.hidden = !on;
+    [$('#hud'), cardsBox, resultBox, $('#winner'), $('#turnbtns')].filter(Boolean).forEach(n => { n.hidden = on; });
+    if (on) {
+      const a = $('#name-a'), b = $('#name-b');
+      if (a) a.value = S.names.a;
+      if (b) b.value = S.names.b;
+    }
+  }
+
+  function startMatch() {
+    const a = $('#name-a'), b = $('#name-b');
+    S.names = { a: a ? a.value : '', b: b ? b.value : '' };
+    S.started = true; S.turn = 1; S.over = false; S.boardNo = 0;
+    S.totals = { p1: 0, p2: 0 };
+    S.judge = { judged: 0, right: 0 };
+    S.used = new Set();
+    closeCelebration();
+    showSetup(false);
+    newBoard();
+  }
+
+  function newMatch() {
+    S.started = false; S.over = false; S.turn = 1; S.boardNo = 0;
+    S.totals = { p1: 0, p2: 0 };
+    S.judge = { judged: 0, right: 0 };
+    S.used = new Set();
+    S.names = { a: '', b: '' };
+    S.cards = []; S.picks = { player: new Set(), model: new Set() }; S.opened = new Set(); S.locked = false; S.last = null;
+    closeCelebration();
+    if (resultBox) { resultBox.classList.remove('show'); resultBox.innerHTML = ''; }
+    if (cardsBox) cardsBox.innerHTML = '';
+    renderMatch(); renderWinner();
+    showSetup(true);
+  }
+
+  /* ---------- النتيجة بعد كل بورد ---------- */
+  function renderResult() {
+    if (!S.last || !resultBox) return;
+    const r = S.last;
+    const rightCount = r.verdicts.filter(v => v.right).length;
+    const marks = r.verdicts.map(v => '<span class="vm ' + (v.right ? 'ok' : 'bad') + '">#' + v.no + ' ' + (v.right ? '✓' : '✗') + '</span>').join('');
+    const legend = t('res.legend').split('|').map(x => '<span>' + x + '</span>').join('');
+    const strong = r.hits.player >= 3;
+    resultBox.innerHTML =
+      '<div class="scoreline one"><div class="scorebox guest' + (strong ? ' win' : '') + '"><span>' + r.playerName + '</span>' +
+      '<b class="num">' + r.hits.player + '/' + SEATS + '</b><small>' + r.picksBy.player.map(n => '#' + n).join(' ') + '</small></div></div>' +
+      '<div class="verdictline"><b>' + t('res.judge.title') + '</b> ' + t('res.judge', { k: rightCount, s: SEATS }) + ' ' + marks + '</div>' +
+      '<div class="rmsg' + (strong ? ' win' : '') + '">' + t(strong ? 'res.msg.win' : 'res.msg', { s: SEATS, auc: r.auc }) + '</div>' +
+      '<div class="legend"><span>' + t('res.random', { e: r.expected, s: SEATS, c: r.certCount, n: r.n }) + '</span></div>' +
+      '<div class="legend">' + legend + '</div>';
+    resultBox.classList.add('show');
+  }
+
+  function lock() {
+    if (S.locked || S.picks.player.size !== SEATS) return;
+    S.locked = true;
+    renderCards();
+    const picked = S.cards.filter(c => S.picks.player.has(c.id));
+    const hits = { player: picked.filter(c => c.certified).length };
+    const verdicts = picked.map(c => ({ no: c.no, right: judgeRight(c) }));
+    S.judge.judged += verdicts.length;
+    S.judge.right += verdicts.filter(v => v.right).length;
+    const certCount = S.cards.filter(c => c.certified).length;
+    S.totals[curKey()] += hits.player;
+    S.last = {
+      hits, certCount, n: S.cards.length, playerName: curName(),
+      expected: (certCount / S.cards.length * SEATS).toFixed(1),
+      auc: (D.models && D.models.a) ? D.models.a.auc.toFixed(3) : '—',
+      verdicts: verdicts,
+      picksBy: { player: picked.map(c => c.no) }
+    };
+    renderResult();
+    const reached = Math.max(S.totals.p1, S.totals.p2) >= TARGET;
+    if (reached) {
+      S.over = true;
+      renderMatch(); renderWinner();
+      showCelebration();
+    } else {
+      renderMatch();
+      if (nextBtn) nextBtn.hidden = false;
+    }
+    if (finalBtn) finalBtn.hidden = true;
+    resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function nextTurn() {
+    if (!S.locked || S.over) return;
+    S.turn = S.turn === 1 ? 2 : 1;
+    newBoard();
+    const h = $('#hud'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  if (lockBtn) lockBtn.addEventListener('click', lock);
+  if (nextBtn) nextBtn.addEventListener('click', nextTurn);
+  const newBtn = $('#btn-new');
+  if (newBtn) newBtn.addEventListener('click', () => { if (!S.over && S.started) newBoard(); });
+  const startBtn = $('#btn-start');
+  if (startBtn) startBtn.addEventListener('click', startMatch);
+  const nm2 = $('#btn-newmatch2');
+  if (nm2) nm2.addEventListener('click', newMatch);
+  const cl = $('#btn-closematch');
+  if (cl) cl.addEventListener('click', closeCelebration);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCelebration(); });
+  [$('#name-a'), $('#name-b')].forEach(inp => { if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') startMatch(); }); });
+
+  if (POOL.length && cardsBox) {
+    showSetup(true);
+    renderMatch();
+  } else if (cardsBox) {
+    cardsBox.innerHTML = '<div class="rmsg">' + t('ph.missing') + '</div>';
+  }
+
+  /* ---------- controls ---------- */
+  const themeBtn = $('#themeBtn'), langBtn = $('#langBtn');
+  if (themeBtn) themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    window.applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+  if (langBtn) langBtn.addEventListener('click', () => {
+    window.applyLang(window.LANG === 'ar' ? 'en' : 'ar');
+  });
+
+  /* ---------- rerender on language change ---------- */
+  window.__rerender = function () {
+    renderRow(); renderFunnel(); renderCmp(); renderModels();
+    renderCards(); renderResult(); renderMatch(); renderWinner();
+    if (window.__navScroll) window.__navScroll();
+  };
+
+  renderRow(); renderFunnel(); renderCmp(); renderModels();
+  $$('.reveal').forEach(n => io.observe(n));
+  $$('[data-count]').forEach(n => io.observe(n));
+  window.__state = S;
+  window.__newBoard = newBoard; window.__newMatch = newMatch;
+  if (window.__bootPrefs) window.__bootPrefs();
+})();
+
+</script>
+</body>
+</html>
