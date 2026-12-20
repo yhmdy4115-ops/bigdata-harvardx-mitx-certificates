@@ -19,12 +19,14 @@ ends with a playable game, so a room can feel the finding instead of reading it.
 
 ## Team Members
 
-- يوسف حمدي
-- محمود بدران
-- يوأنس جرجس
-- علياء
-- شهد محمد
-- مريم عبد الحي
+| Name | ID |
+| --- | --- |
+| علياء خالد رمضان جابر | 240100365 |
+| شهد محمد بدوي أبوسيف | 240100260 |
+| يوأنس جرجس ولسن جرجس | 240100244 |
+| مريم عبد الحي سيد عبد الحي | 240100655 |
+| يوسف حمدي ميخائيل فريد | 240100765 |
+| محمود علي محمود بدران | 240100064 |
 
 ## Work Plan
 
@@ -38,14 +40,20 @@ ends with a playable game, so a room can feel the finding instead of reading it.
 
 ## Roles & Responsibilities
 
-| Member | Role |
-| --- | --- |
-| علياء | اختيار الداتا |
-| شهد محمد | التنظيف والقيم الناقصة، وقسم DataFrame |
-| يوأنس جرجس | قسم RDD |
-| مريم عبد الحي | Spark SQL |
-| يوسف حمدي | الموديلات، والموقع واللعبة مع محمود بدران |
-| محمود بدران | النتائج النهائية، والموقع واللعبة مع يوسف حمدي |
+Seven points, each with its owner and the notebook code cells that carry it (code cells only,
+1–46; markdown cells are not counted).
+
+| # | Point | Owner | Code cells |
+| --- | --- | --- | --- |
+| 1 | اختيار الداتا وفهم التوزيع | علياء خالد | 4، 5، 6، 7، 25، 27، 28 |
+| 2 | التنظيف والقيم الناقصة والتكرار | شهد محمد | 8، 9، 10، 11، 12، 13، 14 |
+| 3 | RDD | يوأنس جرجس | 15–22 |
+| 4 | DataFrame | شهد محمد | 23، 24، 26، 29 |
+| 5 | Spark SQL | مريم عبد الحي | 14، 30، 31، 32، 33، 34، 35 |
+| 6 | الموديلات ومقارنتها | يوسف حمدي | 36–42 |
+| 7 | النتائج النهائية وأفضل موديل | محمود بدران | 34، 43، 44، 45، 46 |
+
+Setup cells 1–3 are shared and belong to no one. Cells 14 and 34 are shared between two points.
 
 ## KPIs
 
