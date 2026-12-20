@@ -1,0 +1,181 @@
+<div class="topbar">
+  <div class="inner">
+    <div class="brand"><span class="dot"></span><span data-i18n="brand"></span></div>
+    <nav class="navlinks">
+      <a href="#hero" data-nav="hero" data-i18n="nav.start"></a>
+      <a href="#data" data-nav="data" data-i18n="nav.data"></a>
+      <a href="#who" data-nav="who" data-i18n="nav.who"></a>
+      <a href="#models" data-nav="models" data-i18n="nav.models"></a>
+      <a href="#game" data-nav="game" data-i18n="nav.game"></a>
+      <a href="#close" data-nav="close" data-i18n="nav.close"></a>
+    </nav>
+    <div class="controls">
+      <button class="ctrl" id="themeBtn" type="button"><span class="ico" id="themeIco"><svg class="ic-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg><svg class="ic-moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span><span class="lbl" data-i18n="ctrl.theme"></span></button>
+      <button class="ctrl" id="langBtn" type="button"><span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg></span><span class="lbl" id="langLbl">EN</span></button>
+    </div>
+  </div>
+  <div class="progress"><i id="progressbar"></i></div>
+</div>
+
+<main>
+<section id="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker" data-i18n="hero.kicker"></span>
+      <h1>
+        <span class="line" data-i18n="hero.h1a"></span>
+        <span class="line"><span class="big" data-i18n="hero.h1b"></span></span>
+        <span class="line" data-i18n="hero.h1c"></span>
+      </h1>
+      <p class="sub" data-i18n="hero.sub"></p>
+      <div class="kpis">
+        <div class="kpi c1"><b class="num" data-count="641138">0</b><span data-i18n="hero.k1"></span></div>
+        <div class="kpi c2"><b class="num" data-count="476532">0</b><span data-i18n="hero.k2"></span></div>
+        <div class="kpi c3"><b class="num" data-count="17687">0</b><span data-i18n="hero.k3"></span></div>
+        <div class="kpi c4"><b class="num" data-count="2.76" data-suffix="%" data-dec="2">0</b><span data-i18n="hero.k4"></span></div>
+      </div>
+      <div class="dots" id="dots"></div>
+      <div class="dotnote" data-i18n="hero.dotnote"></div>
+      <div class="scrollhint"><i></i><span data-i18n="hero.scroll"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker" data-i18n="data.kicker"></span>
+      <h2 data-i18n="data.h2"></h2>
+      <p class="lead" data-i18n="data.lead"></p>
+    </div>
+    <div class="two">
+      <div class="rowcard reveal">
+        <div class="rowhead">
+          <span class="t">row #41,233 · <code class="ltr">Courses.csv</code></span>
+          <span class="tag" data-i18n="data.cols"></span>
+        </div>
+        <div class="cells" id="rowcells"></div>
+        <div class="rowhead" style="margin:14px 0 0"><span class="t" data-i18n="data.rowfoot"></span></div>
+      </div>
+      <div class="reveal">
+        <div class="factgrid">
+          <div class="fact"><b class="num">641,138</b><span data-i18n="fact.rows"></span></div>
+          <div class="fact"><b class="num">476,532</b><span data-i18n="fact.students"></span></div>
+          <div class="fact"><b class="num">22</b><span data-i18n="fact.cols"></span></div>
+          <div class="fact"><b class="num">13</b><span data-i18n="fact.courses"></span></div>
+          <div class="fact"><b class="num">16</b><span data-i18n="fact.runs"></span></div>
+          <div class="fact"><b class="num">2012–2013</b><span data-i18n="fact.period"></span></div>
+        </div>
+        <h3 style="margin:26px 0 12px; font-size:1.05rem" data-i18n="funnel.title"></h3>
+        <div class="funnel" id="funnel"></div>
+        <div class="fnote" data-i18n="funnel.note"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="who">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker" data-i18n="who.kicker"></span>
+      <h2 data-i18n="who.h2"></h2>
+      <p class="lead" data-i18n="who.lead"></p>
+    </div>
+    <div class="cmp" id="cmp"></div>
+    <div class="verdict reveal" id="verdict" data-i18n="who.verdict"></div>
+  </div>
+</section>
+
+<section id="models">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker" data-i18n="models.kicker"></span>
+      <h2 data-i18n="models.h2"></h2>
+      <p class="lead" data-i18n="models.lead"></p>
+    </div>
+    <div class="models" id="models-grid"></div>
+    <div class="honest reveal">
+      <h4 data-i18n="models.honestT"></h4>
+      <p data-i18n="models.honestP"></p>
+    </div>
+    <div class="mnum reveal" id="model-nums"></div>
+  </div>
+</section>
+
+<section id="game">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker" data-i18n="game.kicker"></span>
+      <h2 data-i18n="game.h2"></h2>
+      <p class="lead" data-i18n="game.lead"></p>
+    </div>
+    <div id="pool-ph"></div>
+    <div class="setup" id="setup">
+      <div class="stitle" data-i18n="setup.title"></div>
+      <div class="snote" data-i18n="setup.note"></div>
+      <div class="srow">
+        <label class="sf"><span data-i18n="setup.you"></span><input id="name-a" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
+        <label class="sf"><span data-i18n="setup.co"></span><input id="name-b" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <button class="btn" id="btn-start" type="button" data-i18n="setup.start"></button>
+    </div>
+    <div class="hud" id="hud">
+      <div class="matchbar" id="matchbar">
+        <span class="mround"><span data-i18n="match.turn"></span> <b id="match-turn">1</b></span>
+        <span class="mtotals">
+          <i id="lbl-p1">اللاعب ١</i><b class="mg" id="tot-p1">0</b>
+          <span class="sep">·</span>
+          <i id="lbl-p2">اللاعب ٢</i><b class="mg2" id="tot-p2">0</b>
+          <span class="sep">·</span>
+          <i data-i18n="res.model"></i><b class="mm" id="tot-m">0</b>
+        </span>
+        <span class="mtarget" id="match-target"></span>
+      </div>
+      <div class="pill"><b id="hud-points">1000</b><span data-i18n="hud.points"></span></div>
+      <div class="pill r"><b id="hud-opens">0/4</b><span data-i18n="hud.opens"></span></div>
+      <div class="pill t"><b id="hud-turn">—</b><span data-i18n="hud.turn"></span></div>
+      <div class="spacer"></div>
+      <button class="btn lock" id="btn-lock" disabled data-i18n="btn.lock"></button>
+      <button class="btn ghost small" id="btn-new" data-i18n="btn.new"></button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="result" id="result"></div>
+    <div class="turnbtns" id="turnbtns">
+      <button class="btn" id="btn-next" type="button" hidden data-i18n="btn.nextturn"></button>
+      <button class="btn" id="btn-final" type="button" hidden data-i18n="btn.final"></button>
+    </div>
+    <div class="winner" id="winner"></div>
+  </div>
+</section>
+
+<section id="close">
+  <div class="wrap">
+    <p class="take reveal"><span data-i18n="close.t1"></span><br><span data-i18n="close.t2"></span></p>
+    <div class="team reveal">
+      <div class="tlabel" data-i18n="team.label"></div>
+      <div class="tnames"><span>يوسف حمدي</span><span>محمود بدران</span><span>يوأنس جرجس</span><span>علياء</span><span>شهد محمد</span><span>مريم عبد الحي</span></div>
+      <div class="tline" data-i18n="team.site"></div>
+    </div>
+    <div class="credits reveal">
+      <div><b data-i18n="close.name"></b></div>
+      <div class="ltr" style="direction:ltr" data-i18n="close.course"></div>
+      <div data-i18n="close.dataset"></div>
+    </div>
+    <div class="src" data-i18n="close.src"></div>
+    <div class="footerline"></div>
+    <div class="tiny" data-i18n="close.tiny"></div>
+  </div>
+</section>
+</main>
+
+<div class="celebrate" id="celebrate" aria-hidden="true">
+  <div class="confetti" id="confetti"></div>
+  <div class="cbox">
+    <div class="clabel" data-i18n="win.label"></div>
+    <div class="cname" id="win-name"></div>
+    <div class="ctotals" id="win-totals"></div>
+    <div class="cline" id="win-line"></div>
+    <button class="btn big" id="btn-newmatch2" type="button" data-i18n="match.newmatch"></button>
+    <button class="clink" id="btn-closematch" type="button" data-i18n="win.close"></button>
+  </div>
+</div>
