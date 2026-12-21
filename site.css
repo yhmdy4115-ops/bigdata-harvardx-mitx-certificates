@@ -377,3 +377,38 @@ code{font-family:var(--f-mono); font-size:.88em; padding:.12em .4em; border-radi
 .team .tnames{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:12px}
 .team .tnames span{font-size:.9rem; font-weight:700; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.04)}
 .team .tline{font-size:.88rem; color:var(--dim)}
+
+.celebrate .cacc{margin:6px 0 10px; font-family:var(--f-ar); font-size:clamp(.95rem,2.2vw,1.15rem); font-weight:700;
+  color:var(--ink); background:rgba(255,45,120,.10); border:1px solid rgba(255,45,120,.35); border-radius:12px; padding:10px 14px; display:inline-block}
+.winner .wacc{margin:8px 0 6px; font-weight:700; color:var(--pink); font-size:.95rem}
+
+/* closing links */
+.links{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:18px 0 6px}
+.linkchip{display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:999px;
+  border:1px solid rgba(30,227,255,.32); background:rgba(30,227,255,.07); color:var(--ink);
+  font-family:var(--f-ar); font-weight:700; font-size:.88rem; text-decoration:none; transition:.18s}
+.linkchip .lchip-i{font-family:var(--f-mono); font-size:.9rem; color:var(--cyan); line-height:1}
+.linkchip:hover{transform:translateY(-2px); border-color:var(--cyan); box-shadow:0 10px 26px rgba(30,227,255,.18)}
+.linkchip:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
+
+/* ===== v2 game: duel / budget / model call ===== */
+.hudhelp{margin:.4rem 0 1rem;color:var(--dim2);font-size:.9rem;line-height:1.6}
+.pill.c b{font-size:.85rem}
+.cards.duel{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cards.budget{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cards.one{grid-template-columns:minmax(0,1fr);max-width:520px}
+@media(min-width:820px){.cards.budget{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stake{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-top:.7rem}
+.sbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--fg);font-size:1.1rem;cursor:pointer}
+.sbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.sval{font-family:var(--f-mono);font-size:1.15rem;min-width:2.4ch;text-align:center;color:var(--cyan)}
+.mcall{display:flex;gap:.5rem;align-items:center;margin-top:.7rem;padding:.55rem .7rem;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:.9rem}
+.mcall b{color:var(--dim2);font-weight:600}
+.mcall .yes{color:var(--green,#7cff6b);font-weight:700}
+.mcall .no{color:var(--pink,#ff2d78);font-weight:700}
+.answerbtns{display:flex;gap:.5rem;margin-top:.7rem}
+.answerbtns .ans{flex:1;padding:.55rem .6rem;font-size:.9rem}
+.answerbtns .ans.on{border-color:var(--cyan);background:rgba(30,227,255,.14);color:var(--cyan)}
+.rhead{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.12em;color:var(--dim2);margin-bottom:.6rem}
+.scoreline .vs{align-self:center;color:var(--dim2);font-size:.8rem;padding:0 .5rem}
+.scorebox.model span{color:var(--violet,#a06bff)}
