@@ -829,6 +829,9 @@ print(f"6b best classifier : {best_clf['model']} (AUC {best_clf['auc']:.4f}, F1 
         <span class="rchip"><b>4</b><i data-i18n="rs.4"></i></span>
         <span class="rchip"><b>5</b><i data-i18n="rs.5"></i></span>
       </div>
+      <div class="srow">
+        <label class="sf"><span data-i18n="setup.name"></span><input id="name-me" type="text" maxlength="18" autocomplete="off" spellcheck="false" placeholder=""></label>
+      </div>
       <button class="btn big" id="btn-start" type="button" data-i18n="setup.start"></button>
     </div>
     <div class="hud" id="hud">
@@ -1078,7 +1081,7 @@ window.I18N = {
     "match.newmatch": "ماتش جديد", "match.tie": "تعادل — جولة فاصلة",
     "setup.title": "قبل ما نبدأ",
     "setup.note": "كل لاعب بيلعب نفس التحديات على كروته هو: اللاعب الأول بيلعب بنفسه، واللاعب التاني الموديل بيلعب عنه. الاسمين بيظهروا في كل لوحة نتائج. لو سيبت الاسم فاضي، هنكتب \"اللاعب ١\" و\"اللاعب ٢\".",
-    "setup.you": "اسم اللاعب الأول", "setup.co": "اسم اللاعب التاني", "setup.start": "يلا نبدأ", "rs.1": "كارت", "rs.2": "كارت", "rs.3": "كارت", "rs.4": "توقع رقم", "rs.5": "حكم الموديل",
+    "setup.you": "اسم اللاعب الأول", "setup.co": "اسم اللاعب التاني", "setup.start": "يلا نبدأ", "setup.name": "اسمك", "rs.1": "كارت", "rs.2": "كارت", "rs.3": "كارت", "rs.4": "توقع رقم", "rs.5": "حكم الموديل",
     "player.1": "اللاعب ١", "player.2": "اللاعب ٢",
     "match.turn": "الدور", "hud.turn": "بيلعب دلوقتي",
     "btn.nextturn": "دور اللاعب التاني", "btn.final": "النتيجة النهائية",
@@ -1240,7 +1243,7 @@ window.I18N = {
     "match.newmatch": "New match", "match.tie": "Level — one more round decides it",
     "setup.title": "Before we start: the two players",
     "setup.note": "Both players face the same challenges on their own cards: the first player plays for themselves, the model plays for the second. Both names appear on every scoreboard. Leave a name empty and it becomes \"Player 1\" or \"Player 2\".",
-    "setup.you": "First player's name", "setup.co": "Second player's name", "setup.start": "Let's play", "rs.1": "Card", "rs.2": "Card", "rs.3": "Card", "rs.4": "Predict", "rs.5": "Judge the model",
+    "setup.you": "First player's name", "setup.co": "Second player's name", "setup.start": "Let's play", "setup.name": "Your name", "rs.1": "Card", "rs.2": "Card", "rs.3": "Card", "rs.4": "Predict", "rs.5": "Judge the model",
     "player.1": "Player 1", "player.2": "Player 2",
     "match.turn": "Turn", "hud.turn": "playing now",
     "btn.nextturn": "Second player's turn", "btn.final": "Final score",
@@ -1561,7 +1564,7 @@ window.__bootPrefs = function () {
   const roundKind = r => (r < 3 ? 'pick' : r === 3 ? 'predict' : 'judge');
 
   const S = {
-    started: false, over: false,
+    started: false, over: false, name: '',
     round: 0,
     score: { player: 0, model: 0 },
     used: new Set(),
@@ -1839,7 +1842,7 @@ window.__bootPrefs = function () {
       '<div class="rhead">' + t('res.round', { n: S.round + 1 }) + '</div>' +
       '<div class="verdict-big ' + (r.playerRight ? 'ok' : 'no') + '">' + t(r.playerRight ? 'rev.correct' : 'rev.wrong') + '</div>' +
       '<div class="vs">' +
-      '<div class="vsbox"><span>' + t('res.you') + '</span><b>' + mineTxt + '</b></div>' +
+      '<div class="vsbox"><span>' + (S.name || t('res.you')) + '</span><b>' + mineTxt + '</b></div>' +
       '<div class="vsbox model"><span>' + t('res.model') + '</span><b>' + modelTxt + '</b></div>' +
       '</div>' +
       '<div class="rmsg">' + line + '</div>' +
@@ -1911,6 +1914,8 @@ window.__bootPrefs = function () {
     [$('#hud'), cardsBox, resultBox, $('#winner'), $('#turnbtns')].filter(Boolean).forEach(n => { n.hidden = on; });
   }
   function startMatch() {
+    const ni = $('#name-me');
+    S.name = ni && ni.value.trim() ? ni.value.trim().slice(0, 18) : '';
     const wb = $('#winner'); if (wb) { wb.classList.remove('show'); wb.innerHTML = ''; wb.style.display = ''; }
     S.started = true; S.over = false; S.round = 0;
     S.score = { player: 0, model: 0 }; S.history = [];
