@@ -419,6 +419,19 @@ code{font-family:var(--f-mono); font-size:.88em; padding:.12em .4em; border-radi
 .scoreline .vs{align-self:center;color:var(--dim2);font-size:.8rem;padding:0 .5rem}
 .scorebox.model span{color:var(--violet,#a06bff)}
 
+/* ===== v3: reverse · prediction · card reveal ===== */
+.revreason{margin-top:.45rem;font-size:.88rem;color:var(--dim);line-height:1.6}
+.given{margin-top:.7rem;padding:.55rem .7rem;border-radius:12px;border:1px solid var(--line);background:rgba(30,227,255,.07);font-size:.9rem;color:var(--cyan)}
+.predq{margin-top:.6rem;font-size:.9rem;color:var(--dim)}
+.predopts{display:flex;gap:.5rem;margin-top:.6rem}
+.predopts .opt{flex:1;padding:.55rem .4rem;font-family:var(--f-mono);font-size:1rem}
+.predopts .opt.on{border-color:var(--cyan);background:rgba(30,227,255,.14);color:var(--cyan)}
+.revealbtn{margin-top:.7rem}
+.fullrec{margin-top:.7rem;padding:.6rem .7rem;border-radius:12px;border:1px dashed var(--line);background:rgba(255,255,255,.03)}
+.frhead{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;color:var(--dim2);margin-bottom:.4rem}
+.frrow{display:flex;justify-content:space-between;gap:.6rem;font-size:.82rem;color:var(--dim);padding:.12rem 0}
+.frrow b{color:var(--ink);font-family:var(--f-mono)}
+
 </style>
 <style>
 /* ================= controls (theme + language) ================= */
@@ -920,7 +933,27 @@ window.I18N = {
     "res.budget": "١٠٠ نقطة: اللي خد شهادة رجّع ضعف النقطة، واللي لأ رجّع صفر.",
     "res.mcall": "الموديل قال: {s}. والحقيقة من الداتا ظهرت على الكارت.",
     "res.take": "{n} خد الجولة.",
-    "win.acc": "سجل الحكم: الموديل طابق الحقيقة في {h} من {p} قرار — غلط في {e}٪."
+    "win.acc": "سجل الحكم: الموديل طابق الحقيقة في {h} من {p} قرار — غلط في {e}٪.",
+    "ch.4.name": "تحدي العكس",
+    "ch.4.how": "الموديل قال نتيجة وسببها. احكم: صح ولا غلط؟",
+    "ch.5.name": "تحدي التوقع",
+    "ch.5.how": "قدامك رقم واحد حقيقي من الكارت. توقع الرقم التاني.",
+    "rev.model": "الموديل بيقول:",
+    "rev.says.cert": "الطالب ده خد شهادة",
+    "rev.says.nocert": "الطالب ده مش خد شهادة",
+    "rev.reason": "السبب: {d} يوم نشاط و{e} حدث.",
+    "rev.judge.right": "صح",
+    "rev.judge.wrong": "غلط",
+    "pred.given": "المعطى: {d} يوم نشاط",
+    "pred.ask": "توقع عدد الشباتر اللي فتحها",
+    "pred.truth": "الحقيقة: {v} شابتر",
+    "reveal.btn": "اكشف الكارت",
+    "reveal.hide": "اقفل الكارت",
+    "reveal.title": "كل أرقام الكارت",
+    "reveal.run": "تشغيل الكورس",
+    "reveal.read": "قراية الموديل (تسجيل / سلوك)",
+    "res.rev": "الموديل قال: {s}. الحقيقة من الداتا: {v}.",
+    "res.pred": "الرقم الحقيقي {a}، وإنت توقعت {p}."
   },
 
   en: {
@@ -1026,7 +1059,27 @@ window.I18N = {
     "res.budget": "100 points: a certified card paid back double its stake, an uncertified one paid nothing.",
     "res.mcall": "The model called it: {s}. The truth from the data is on the card.",
     "res.take": "{n} takes the round.",
-    "win.acc": "Judge's record: the model matched the truth in {h} of {p} calls — wrong on {e}%."
+    "win.acc": "Judge's record: the model matched the truth in {h} of {p} calls — wrong on {e}%.",
+    "ch.4.name": "The reverse call",
+    "ch.4.how": "The model stated a result and its reason. Judge it: right or wrong?",
+    "ch.5.name": "The prediction",
+    "ch.5.how": "One real number from the card is in front of you. Predict the other one.",
+    "rev.model": "The model says:",
+    "rev.says.cert": "this student earned a certificate",
+    "rev.says.nocert": "this student did not earn a certificate",
+    "rev.reason": "Its reason: {d} active days and {e} events.",
+    "rev.judge.right": "Right",
+    "rev.judge.wrong": "Wrong",
+    "pred.given": "Given: {d} active days",
+    "pred.ask": "Predict how many chapters they opened",
+    "pred.truth": "The truth: {v} chapters",
+    "reveal.btn": "Open the card",
+    "reveal.hide": "Close the card",
+    "reveal.title": "The card's full record",
+    "reveal.run": "Course run",
+    "reveal.read": "The model's read (registration / behaviour)",
+    "res.rev": "The model said: {s}. The truth from the data: {v}.",
+    "res.pred": "The real number is {a}; you predicted {p}."
   }
 
 };
@@ -1258,7 +1311,7 @@ window.__bootPrefs = function () {
   const SP = window.STUDENT_POOL || {};
   const ALL = SP.students || [];
   const POOL = ALL.filter(s => !s.split || s.split === 'test');
-  const ROUND_TYPES = [1, 2, 3, 1, 2];   /* 1 duel · 2 budget · 3 model call */
+  const ROUND_TYPES = [1, 2, 3, 4, 5];   /* 1 duel · 2 budget · 3 model call · 4 reverse · 5 prediction */
   const WIN_TARGET = 3, BUDGET = 100, STAKE_STEP = 10;
 
   const S = {
@@ -1269,6 +1322,9 @@ window.__bootPrefs = function () {
     used: new Set(),
     sets: { p1: [], p2: [] },
     pick: null,               /* duel: card id */
+    verdict: null,            /* reverse: 'right' | 'wrong' */
+    pred: null,               /* prediction: option value */
+    claim: null, predOpts: null, revealed: false,
     stake: {},                /* budget: id -> points */
     call: null,               /* model call: boolean */
     answer: null,             /* model call: 'agree' | 'object' */
@@ -1326,10 +1382,32 @@ window.__bootPrefs = function () {
     return draw(1);
   }
 
+  /* ---- type 4: the model states a result plus its reason, and can be wrong ---- */
+  function makeClaim(c) {
+    const truthful = Math.random() < 0.5;
+    const saysCert = truthful ? !!c.certified : !c.certified;
+    return { saysCert: saysCert, truthful: truthful };
+  }
+  /* ---- type 5: one real number is given, the player predicts another ---- */
+  function makePrediction(c, pool) {
+    const actual = c.nchapters;
+    const opts = [actual];
+    const others = pool.filter(x => x.id !== c.id).map(x => x.nchapters);
+    while (opts.length < 3 && others.length) {
+      const v = others[Math.floor(Math.random() * others.length)];
+      if (opts.indexOf(v) < 0) opts.push(v);
+    }
+    while (opts.length < 3) opts.push(actual + opts.length * 2);
+    return { actual: actual, opts: shuffle(opts) };
+  }
+
   function dealRound() {
     const type = roundType();
     S.sets = { p1: drawSet(type), p2: drawSet(type) };
     S.pick = null; S.stake = {}; S.call = null; S.answer = null; S.last = null;
+    S.verdict = null; S.pred = null; S.revealed = false;
+    S.claim = (type === 4 && S.sets.p1[0]) ? makeClaim(S.sets.p1[0]) : null;
+    S.predOpts = (type === 5 && S.sets.p1[0]) ? makePrediction(S.sets.p1[0], POOL) : null;
     S.phase = 'play';
     if (resultBox) { resultBox.classList.remove('show'); resultBox.innerHTML = ''; }
     if (nextBtn) nextBtn.hidden = true;
@@ -1356,6 +1434,17 @@ window.__bootPrefs = function () {
       for (let i = 0; rest > 0; i = (i + 1) % order.length) { alloc[order[i].id] += STAKE_STEP; rest -= STAKE_STEP; }
       const payout = set.reduce((s, c) => s + (c.certified ? alloc[c.id] * 2 : 0), 0);
       return { alloc: alloc, payout: payout };
+    }
+    if (type === 4) {
+      const c = set[0];
+      const says = modelCert(c) === S.claim.saysCert ? 'right' : 'wrong';
+      return { cardId: c.id, verdict: says, right: (says === 'right') === S.claim.truthful };
+    }
+    if (type === 5) {
+      const c = set[0];
+      const guess = Math.max(0, Math.round(c.ndays / 2));
+      const best = S.predOpts.opts.slice().sort((a, b) => Math.abs(a - guess) - Math.abs(b - guess))[0];
+      return { cardId: c.id, pick: best, right: best === S.predOpts.actual };
     }
     const c = set[0];
     return { cardId: c.id, says: modelCert(c), right: modelCert(c) === !!c.certified };
@@ -1424,7 +1513,39 @@ window.__bootPrefs = function () {
           '<button class="btn ans' + (S.answer === 'object' ? ' on' : '') + '" data-ans="object" type="button">' + t('mcall.object') + '</button>' +
           '</div>';
       }
+      if (type === 4) {
+        const says = S.claim ? S.claim.saysCert : modelCert(c);
+        inner += '<div class="mcall"><b>' + t('rev.model') + '</b> ' +
+          '<span class="' + (says ? 'yes' : 'no') + '">' + t(says ? 'rev.says.cert' : 'rev.says.nocert') + '</span></div>' +
+          '<div class="revreason">' + t('rev.reason', { d: fmtNum(c.ndays), e: fmtNum(c.nevents) }) + '</div>' +
+          '<div class="answerbtns">' +
+          '<button class="btn ans' + (S.verdict === 'right' ? ' on' : '') + '" data-verdict="right" type="button">' + t('rev.judge.right') + '</button>' +
+          '<button class="btn ans' + (S.verdict === 'wrong' ? ' on' : '') + '" data-verdict="wrong" type="button">' + t('rev.judge.wrong') + '</button>' +
+          '</div>';
+      }
+      if (type === 5) {
+        const opts = S.predOpts ? S.predOpts.opts : [];
+        inner += '<div class="given">' + t('pred.given', { d: fmtNum(c.ndays) }) + '</div>' +
+          '<div class="predq">' + t('pred.ask') + '</div>' +
+          '<div class="predopts">' + opts.map(v =>
+            '<button class="btn opt' + (S.pred === v ? ' on' : '') + '" data-opt="' + v + '" type="button">' + fmtNum(v) + '</button>'
+          ).join('') + '</div>';
+      }
       card.innerHTML = inner;
+      if (type === 4) {
+        card.querySelectorAll('.ans').forEach(b => b.addEventListener('click', ev => {
+          ev.stopPropagation();
+          if (S.phase !== 'play') return;
+          S.verdict = b.dataset.verdict; renderCards(); renderHud();
+        }));
+      }
+      if (type === 5) {
+        card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', ev => {
+          ev.stopPropagation();
+          if (S.phase !== 'play') return;
+          S.pred = Number(b.dataset.opt); renderCards(); renderHud();
+        }));
+      }
       if (type === 3) {
         card.querySelectorAll('.ans').forEach(b => b.addEventListener('click', ev => {
           ev.stopPropagation();
@@ -1443,6 +1564,17 @@ window.__bootPrefs = function () {
         const badge = el('div', 'cert ' + (c.certified ? 'yes' : 'no'), t(c.certified ? 'card.cert' : 'card.nocert'));
         node.appendChild(badge);
         if (c.certified) node.appendChild(el('div', 'hit'));
+        if (S.revealed) {
+          const box = el('div', 'fullrec');
+          box.innerHTML = '<div class="frhead">' + t('reveal.title') + '</div>' +
+            '<div class="frrow"><span>' + t('card.days') + '</span><b>' + fmtNum(c.ndays) + '</b></div>' +
+            '<div class="frrow"><span>' + t('card.chapters') + '</span><b>' + fmtNum(c.nchapters) + '</b></div>' +
+            '<div class="frrow"><span>' + t('card.videos') + '</span><b>' + fmtNum(c.nplay) + '</b></div>' +
+            '<div class="frrow"><span>' + t('card.events') + '</span><b>' + fmtNum(c.nevents) + '</b></div>' +
+            '<div class="frrow"><span>' + t('reveal.run') + '</span><b class="ltr">' + c.id + '</b></div>' +
+            '<div class="frrow"><span>' + t('reveal.read') + '</span><b>' + Math.round(pA(c) * 100) + '% / ' + Math.round(pB(c) * 100) + '%</b></div>';
+          node.appendChild(box);
+        }
       });
     }
     renderHud();
@@ -1459,7 +1591,12 @@ window.__bootPrefs = function () {
     if (l1) l1.textContent = nameOf('p1');
     if (l2) l2.textContent = nameOf('p2');
     if (lockBtn) {
-      const ready = S.phase !== 'play' ? true : (type === 1 ? !!S.pick : type === 2 ? Object.values(S.stake).reduce((a, b) => a + b, 0) === BUDGET : !!S.answer);
+      const ready = S.phase !== 'play' ? true
+        : (type === 1 ? !!S.pick
+          : type === 2 ? Object.values(S.stake).reduce((a, b) => a + b, 0) === BUDGET
+            : type === 4 ? !!S.verdict
+              : type === 5 ? S.pred != null
+                : !!S.answer);
       lockBtn.disabled = S.phase !== 'play' || !ready;
       lockBtn.innerHTML = t(S.phase === 'play' ? 'btn.lock' : 'btn.locked');
     }
@@ -1474,6 +1611,8 @@ window.__bootPrefs = function () {
     if (type === 1 && !S.pick) return;
     if (type === 2 && Object.values(S.stake).reduce((a, b) => a + b, 0) !== BUDGET) return;
     if (type === 3 && !S.answer) return;
+    if (type === 4 && !S.verdict) return;
+    if (type === 5 && S.pred == null) return;
 
     const model = modelPlay(type, S.sets.p2);
     let p1Score = 0, p2Score = 0, detail = {};
@@ -1489,6 +1628,19 @@ window.__bootPrefs = function () {
       p2Score = model.payout;
       detail = { alloc: model.alloc };
       S.sets.p2.forEach(c => { if (model.alloc[c.id] > 0) { S.judge.judged++; if (c.certified) S.judge.right++; } });
+    } else if (type === 4) {
+      const c = S.sets.p1[0];
+      const p1Right = (S.verdict === 'right') === S.claim.truthful;
+      p1Score = p1Right ? 1 : 0;
+      p2Score = model.right ? 1 : 0;
+      detail = { card: c, says: S.claim.saysCert, verdict: S.verdict };
+      S.judge.judged++; if (model.right) S.judge.right++;
+    } else if (type === 5) {
+      const c = S.sets.p1[0];
+      p1Score = S.pred === S.predOpts.actual ? 1 : 0;
+      p2Score = model.right ? 1 : 0;
+      detail = { card: c, actual: S.predOpts.actual, pick: S.pred };
+      S.judge.judged++; if (model.right) S.judge.right++;
     } else {
       const c = S.sets.p1[0];
       const says = modelCert(c);
@@ -1527,6 +1679,10 @@ window.__bootPrefs = function () {
       line = t('res.duel', { a: r.detail.mine ? r.detail.mine.course : '—', n: nameOf('p1') });
     } else if (type === 2) {
       line = t('res.budget', { b: BUDGET });
+    } else if (type === 4) {
+      line = t('res.rev', { s: t(r.detail.says ? 'rev.says.cert' : 'rev.says.nocert'), v: t(r.detail.card.certified ? 'card.cert' : 'card.nocert') });
+    } else if (type === 5) {
+      line = t('res.pred', { a: fmtNum(r.detail.actual), p: fmtNum(r.detail.pick) });
     } else {
       line = t('res.mcall', { s: t(r.detail.says ? 'mcall.says.cert' : 'mcall.says.nocert') });
     }
@@ -1538,8 +1694,11 @@ window.__bootPrefs = function () {
       '<div class="scorebox model' + (r.winner === 'p2' ? ' win' : '') + '"><span>' + nameOf('p2') + ' · ' + t('res.modelplays') + '</span><b class="num">' + val(r.p2) + '</b></div>' +
       '</div>' +
       '<div class="rmsg">' + line + '</div>' +
-      '<div class="legend"><span>' + t('res.take', { n: who }) + '</span></div>';
+      '<div class="legend"><span>' + t('res.take', { n: who }) + '</span></div>' +
+      '<button class="btn ghost small revealbtn" id="btn-reveal" type="button">' + t(S.revealed ? 'reveal.hide' : 'reveal.btn') + '</button>';
     resultBox.classList.add('show');
+    const rb = resultBox.querySelector('#btn-reveal');
+    if (rb) rb.addEventListener('click', () => { S.revealed = !S.revealed; renderCards(); renderResult(); });
   }
 
   /* ---------- match end ---------- */
@@ -1678,6 +1837,7 @@ window.__bootPrefs = function () {
   window.__newMatch = newMatch;
   window.__commit = commit;
   window.__nextRound = nextRound;
+  window.__dealRound = dealRound;
   if (window.__bootPrefs) window.__bootPrefs();
 })();
 
