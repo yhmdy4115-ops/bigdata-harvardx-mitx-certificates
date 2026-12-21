@@ -7,6 +7,7 @@
       <a href="#who" data-nav="who" data-i18n="nav.who"></a>
       <a href="#models" data-nav="models" data-i18n="nav.models"></a>
       <a href="#game" data-nav="game" data-i18n="nav.game"></a>
+      <a href="#run" class="runlink" data-nav="run" data-i18n="nav.run"></a>
       <a href="#close" data-nav="close" data-i18n="nav.close"></a>
     </nav>
     <div class="controls">
@@ -93,6 +94,91 @@
       <h2 data-i18n="models.h2"></h2>
       <p class="lead" data-i18n="models.lead"></p>
     </div>
+    <div class="path reveal" id="path">
+      <div class="pathhead">
+        <span class="kicker" data-i18n="path.kicker"></span>
+        <h3 data-i18n="path.h3"></h3>
+      </div>
+      <div class="pstepbar" id="pstepbar">
+        <button class="ptab on" type="button" data-step="0"><b>1</b><span data-i18n="path.s1.t"></span></button>
+        <button class="ptab" type="button" data-step="1"><b>2</b><span data-i18n="path.s2.t"></span></button>
+        <button class="ptab" type="button" data-step="2"><b>3</b><span data-i18n="path.s3.t"></span></button>
+        <button class="ptab" type="button" data-step="3"><b>4</b><span data-i18n="path.s4.t"></span></button>
+      </div>
+      <div class="ppanel on" data-panel="0">
+        <div class="pbig"><b data-i18n="path.s1.n"></b><i data-i18n="path.s1.cap"></i></div>
+        <div class="ptext">
+          <p data-i18n="path.s1.d"></p>
+          <pre class="pcode"># §6 features — two feature sets, one pipeline
+cat_cols = ["course_name", "final_cc_cname_DI", "LoE_DI", "gender"]
+num_a    = ["YoB"]                                  # A: known at registration
+num_b    = ["YoB", "ndays_act", "nevents", "nplay_video",
+            "nchapters", "nforum_posts", "viewed", "explored"]   # B: + engagement</pre>
+      <div class="pwhat">
+        <p class="ar">cat_cols فيها الأعمدة النصية الأربعة اللي بتتحوّل لأرقام قبل الموديل. num_a فيها عمود رقمي واحد: سنة الميلاد. num_b فيها نفس العمود زائد سبعة أعمدة من سلوك الطالب جوه الكورس.</p>
+        <p class="en">cat_cols lists the four text columns that get turned into numbers before the model sees them. num_a holds a single numeric column, the birth year. num_b holds that same column plus the seven columns of what the student did inside the course.</p>
+      </div>
+
+        </div>
+      </div>
+      <div class="ppanel" data-panel="1">
+        <div class="pbig"><b data-i18n="path.s2.n"></b><i data-i18n="path.s2.cap"></i></div>
+        <div class="ptext">
+          <p data-i18n="path.s2.d"></p>
+          <pre class="pcode"># §6a split — one 15% sample, split once by student
+model_data = (clean
+    .withColumn("group_id", F.pmod(F.hash("userid_DI"), 10))
+    .sample(fraction=0.15, seed=42))
+
+train = model_data.filter("group_id &lt; 8")    # 80%
+test  = model_data.filter("group_id &gt;= 8")   # 20%
+
+train.select("userid_DI").intersect(test.select("userid_DI")).count()   # 0</pre>
+      <div class="pwhat">
+        <p class="ar">pmod على hash الـ userid بيحوّل كل طالب لرقم من 0 لـ 9، فالتقسيم بيمشي بالطالب مش بالصف. sample بـ seed 42 بياخد 15٪ من الصفوف بشكل ثابت في كل تشغيل. فلترة group_id بتقسّمهم ٨٠٪ تدريب و٢٠٪ اختبار، وintersect بيعدّ الطلاب اللي ظهروا في الجهتين والرقم لازم يطلع 0.</p>
+        <p class="en">pmod on the hashed student id turns each student into a digit from 0 to 9, so the split follows the student and not the row. sample with seed 42 takes 15% of the rows, the same ones on every run. The group_id filters cut them into 80% train and 20% test, and the intersect count returns the students that appear on both sides, which has to print 0.</p>
+      </div>
+
+        </div>
+      </div>
+      <div class="ppanel" data-panel="2">
+        <div class="pbig"><b data-i18n="path.s3.n"></b><i data-i18n="path.s3.cap"></i></div>
+        <div class="ptext">
+          <p data-i18n="path.s3.d"></p>
+          <p class="pwhy" data-i18n="path.s3.why"></p>
+          <pre class="pcode"># §6a / §6b — four models per question, each run on A and on B
+models_a = [LinearRegression(...), RandomForestRegressor(...)]   # grade
+models_b = [LogisticRegression(...), RandomForestClassifier(...)] # certificate
+
+for name, model, feats in models_a:   # feats = num_a, then num_b
+    fitted = make_pipeline(model, feats).fit(train_a)
+    ... rmse / r2 on test_a</pre>
+      <div class="pwhat">
+        <p class="ar">كل سطر في القايمة فيه الموديل وإعداداته والفيتشرز اللي هيقراها، num_a أو num_b. make_pipeline بيبني السلسلة بالترتيب: الأعمدة النصية لأرقام، كل الأعمدة في vector واحد، وبعدها الموديل. اللوب بيدرّب كل موديل على train_a وبيحسب rmse وr2 على test_a.</p>
+        <p class="en">Each line in the list holds a model, its settings, and the feature list it reads, num_a or num_b. make_pipeline builds the chain in order: text columns into numbers, every column into one vector, then the model. The loop fits each model on train_a and scores rmse and r2 on test_a.</p>
+      </div>
+
+        </div>
+      </div>
+      <div class="ppanel" data-panel="3">
+        <div class="pbig"><b data-i18n="path.s4.n"></b><i data-i18n="path.s4.cap"></i></div>
+        <div class="ptext">
+          <p data-i18n="path.s4.d"></p>
+          <pre class="pcode"># §7 final summary — the best row of each results table
+reg_res = spark.read.parquet("regression_results.parquet").orderBy("rmse").collect()
+clf_res = spark.read.parquet("classification_results.parquet").orderBy(F.col("auc").desc()).collect()
+
+best_reg, best_clf = reg_res[0], clf_res[0]
+print(f"6a best regression : {best_reg['model']} (RMSE {best_reg['rmse']:.4f}, R2 {best_reg['r2']:.4f})")
+print(f"6b best classifier : {best_clf['model']} (AUC {best_clf['auc']:.4f}, F1 {best_clf['f1_certificate']:.4f})")</pre>
+      <div class="pwhat">
+        <p class="ar">الأسطر دي بتقرا جدولي النتائج من parquet وبتاخد أحسن صف في كل واحد: أقل rmse في التوقع وأعلى auc في التصنيف. وبعدها بتطبع اسم الموديل الكسبان وأرقامه — RMSE وR² للتوقع، AUC وF1 للتصنيف.</p>
+        <p class="en">These lines read the two result tables back from parquet and take the best row in each: the lowest rmse for the prediction and the highest auc for the classification. They then print the winning model and its numbers, RMSE and R2 for the regression, AUC and F1 for the classifier.</p>
+      </div>
+
+        </div>
+      </div>
+    </div>
     <div class="models" id="models-grid"></div>
     <div class="honest reveal">
       <h4 data-i18n="models.honestT"></h4>
@@ -110,23 +196,24 @@
       <p class="lead" data-i18n="game.lead"></p>
     </div>
     <div id="pool-ph"></div>
+    <div id="run" class="runanchor"></div>
     <div class="setup" id="setup">
-      <div class="stitle" data-i18n="setup.title"></div>
-      <div class="snote" data-i18n="setup.note"></div>
-      <div class="srow">
-        <label class="sf"><span data-i18n="setup.you"></span><input id="name-a" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
-        <label class="sf"><span data-i18n="setup.co"></span><input id="name-b" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
+      <div class="sline" data-i18n="setup.line"></div>
+      <div class="roundstrip">
+        <span class="rchip"><b>1</b><i data-i18n="rs.1"></i></span>
+        <span class="rchip"><b>2</b><i data-i18n="rs.2"></i></span>
+        <span class="rchip"><b>3</b><i data-i18n="rs.3"></i></span>
+        <span class="rchip"><b>4</b><i data-i18n="rs.4"></i></span>
+        <span class="rchip"><b>5</b><i data-i18n="rs.5"></i></span>
       </div>
-      <button class="btn" id="btn-start" type="button" data-i18n="setup.start"></button>
+      <button class="btn big" id="btn-start" type="button" data-i18n="setup.start"></button>
     </div>
     <div class="hud" id="hud">
       <div class="matchbar" id="matchbar">
         <span class="mround"><span data-i18n="match.round"></span> <b id="hud-round">1/5</b></span>
-        <span class="mtotals">
-          <i id="lbl-p1">اللاعب ١</i><b class="mg" id="wins-p1">0</b>
-          <span class="sep">·</span>
-          <i id="lbl-p2">اللاعب ٢</i><b class="mg2" id="wins-p2">0</b>
-        </span>
+        <span class="pips" id="pips"></span>
+        <span class="macc" id="macc"></span>
+
         <span class="mtarget" id="match-target" data-i18n="match.target"></span>
       </div>
       <div class="pill c"><b id="hud-challenge">—</b><span data-i18n="hud.challenge"></span></div>

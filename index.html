@@ -339,7 +339,7 @@ code{font-family:var(--f-mono); font-size:.88em; padding:.12em .4em; border-radi
 
 /* ---------- full-screen win celebration ---------- */
 .celebrate{position:fixed; inset:0; z-index:120; display:none; align-items:center; justify-content:center; padding:24px;
-  background:radial-gradient(120% 100% at 50% 0%, rgba(6,10,24,.92), rgba(6,10,24,.98)); backdrop-filter:blur(6px)}
+  background:radial-gradient(120% 100% at 50% 0%, rgba(6,10,24,.975), rgba(4,6,14,.995)); backdrop-filter:blur(14px)}
 .celebrate.show{display:flex; animation:celfade .35s ease both}
 @keyframes celfade{from{opacity:0}to{opacity:1}}
 .celebrate .cbox{position:relative; z-index:2; text-align:center; max-width:760px; width:100%}
@@ -438,6 +438,82 @@ code{font-family:var(--f-mono); font-size:.88em; padding:.12em .4em; border-radi
 .icard{border:1px solid var(--line);border-radius:16px;padding:.9rem 1rem;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
 .itag{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;color:var(--cyan);margin-bottom:.45rem}
 .iline{font-size:.95rem;line-height:1.6;color:var(--ink)}
+
+/* ===== the run: a direct entry point in the nav ===== */
+.runlink{color:#04121a !important; background:var(--amber, #ffb020); border-color:var(--amber, #ffb020) !important; font-weight:800}
+.runlink:hover{filter:brightness(1.08)}
+.runlink.on{background:var(--cyan); border-color:var(--cyan) !important}
+.runanchor{display:block; height:0; scroll-margin-top:78px}
+
+/* the run sits under a fixed nav — keep it clear of it */
+#hud, #cards, #result { scroll-margin-top: 84px; }
+
+/* ---------- run: progress pips, live accuracy, big reveal ---------- */
+.pips{display:inline-flex; gap:6px; align-items:center}
+.pips i{width:9px; height:9px; border-radius:50%; border:1px solid var(--line); background:transparent; transition:all .3s ease}
+.pips i.done{background:var(--cyan); border-color:var(--cyan)}
+.pips i.cur{border-color:var(--cyan); box-shadow:0 0 12px rgba(30,227,255,.8); transform:scale(1.25)}
+.macc{font-family:var(--f-mono); font-size:.78rem; color:var(--dim); letter-spacing:.02em}
+.macc b{color:var(--lime)}
+.verdict-big{font-size:clamp(1.6rem,3vw,2.3rem); font-weight:800; letter-spacing:-.01em; line-height:1.1;
+  animation:dropin .5s cubic-bezier(.2,.8,.2,1) both}
+.verdict-big.ok{color:var(--lime); text-shadow:0 0 30px rgba(124,255,107,.35)}
+.verdict-big.no{color:var(--pink); text-shadow:0 0 30px rgba(255,45,120,.35)}
+@keyframes dropin{from{opacity:0; transform:translateY(-28px) scale(.86)} to{opacity:1; transform:none}}
+.vs{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0 4px}
+@media(max-width:700px){.vs{grid-template-columns:1fr}}
+.vsbox{border:1px solid var(--line); border-radius:14px; padding:12px 14px; background:rgba(255,255,255,.03);
+  animation:dropin .55s cubic-bezier(.2,.8,.2,1) both}
+.vsbox:nth-child(2){animation-delay:.08s}
+.vsbox span{display:block; font-size:.72rem; color:var(--dim2); letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px; font-family:var(--f-mono)}
+.vsbox b{font-size:1.05rem; color:var(--ink)}
+.vsbox.model{border-color:rgba(30,227,255,.35); background:rgba(30,227,255,.06)}
+.vsbox.model b{color:var(--cyan)}
+
+/* ---------- station 3: the four-step model path ---------- */
+#path{scroll-margin-top:84px}
+.path{margin:4px 0 30px; border:1px solid var(--line); border-radius:20px; padding:22px 22px 20px;
+  background:linear-gradient(165deg,rgba(17,26,46,.92),rgba(9,14,26,.5)); position:relative; overflow:hidden}
+.path::before{content:""; position:absolute; inset:0 auto auto 0; width:100%; height:2px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet),transparent); opacity:.7}
+.pathhead{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:0 0 16px}
+.pathhead h3{margin:0; font-size:1.02rem; letter-spacing:-.01em; color:var(--ink)}
+.pstepbar{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 18px}
+.ptab{display:inline-flex; align-items:center; gap:9px; padding:9px 14px; border-radius:12px;
+  border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--dim);
+  font-family:var(--f-ar); font-size:.9rem; cursor:pointer; transition:all .25s ease; line-height:1}
+.ptab b{font-family:var(--f-mono); font-size:.78rem; color:var(--dim2); font-weight:600}
+.ptab:hover{border-color:rgba(30,227,255,.42); color:var(--ink); background:rgba(30,227,255,.06)}
+.ptab.on{background:rgba(30,227,255,.13); border-color:rgba(30,227,255,.55); color:var(--ink);
+  box-shadow:0 0 26px rgba(30,227,255,.16)}
+.ptab.on b{color:var(--cyan)}
+.ppanel{display:none; grid-template-columns:minmax(0,215px) minmax(0,1fr); gap:24px; align-items:start}
+.ppanel.on{display:grid; animation:cardin .45s cubic-bezier(.2,.7,.2,1)}
+@media(max-width:860px){.ppanel.on{grid-template-columns:1fr; gap:14px}}
+.pbig b{display:block; font-family:var(--f-mono); font-variant-numeric:tabular-nums; direction:ltr;
+  font-size:clamp(2.4rem,4.4vw,3.6rem); line-height:1; letter-spacing:-.02em; color:var(--cyan);
+  text-shadow:0 0 34px rgba(30,227,255,.35)}
+.pbig i{display:block; font-style:normal; color:var(--dim); font-size:.8rem; margin-top:10px; line-height:1.4}
+.ptext p{margin:0 0 10px; color:var(--ink); font-size:1rem; line-height:1.7}
+.ptext p.pwhy{color:var(--dim); font-size:.92rem; margin-bottom:12px}
+.pcode{direction:ltr; text-align:left; font-family:var(--f-mono); font-size:.76rem; line-height:1.65;
+  color:#cfe0ff; background:#070b14; border:1px solid var(--line); border-radius:12px;
+  padding:13px 15px; margin:0; overflow:auto; white-space:pre; max-height:230px}
+.pcode .c{color:var(--dim2)}
+.pwhat{margin:12px 0 0; padding-top:11px; border-top:1px solid var(--line)}
+.pwhat p{margin:0 0 7px; font-size:.85rem; line-height:1.65; color:var(--dim)}
+.pwhat p:last-child{margin-bottom:0}
+.pwhat p.ar{direction:rtl; text-align:right; font-family:var(--f-ar)}
+.pwhat p.en{direction:ltr; text-align:left}
+
+/* ---------- start screen strip + score direction ---------- */
+.roundstrip{display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin:16px 0 6px}
+.rchip{display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:12px;
+  border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--dim); font-size:.86rem; line-height:1}
+.rchip b{font-family:var(--f-mono); font-size:.78rem; color:var(--cyan)}
+.btn.big{font-size:1.05rem; padding:14px 34px; box-shadow:0 0 34px rgba(30,227,255,.35)}
+.wscore{unicode-bidi:isolate} .wscore b{direction:ltr; unicode-bidi:isolate}
+.wscore b, .wscore span{unicode-bidi:isolate}
 
 </style>
 <style>
@@ -554,6 +630,7 @@ code{font-family:var(--f-mono); font-size:.88em; padding:.12em .4em; border-radi
       <a href="#who" data-nav="who" data-i18n="nav.who"></a>
       <a href="#models" data-nav="models" data-i18n="nav.models"></a>
       <a href="#game" data-nav="game" data-i18n="nav.game"></a>
+      <a href="#run" class="runlink" data-nav="run" data-i18n="nav.run"></a>
       <a href="#close" data-nav="close" data-i18n="nav.close"></a>
     </nav>
     <div class="controls">
@@ -640,6 +717,91 @@ code{font-family:var(--f-mono); font-size:.88em; padding:.12em .4em; border-radi
       <h2 data-i18n="models.h2"></h2>
       <p class="lead" data-i18n="models.lead"></p>
     </div>
+    <div class="path reveal" id="path">
+      <div class="pathhead">
+        <span class="kicker" data-i18n="path.kicker"></span>
+        <h3 data-i18n="path.h3"></h3>
+      </div>
+      <div class="pstepbar" id="pstepbar">
+        <button class="ptab on" type="button" data-step="0"><b>1</b><span data-i18n="path.s1.t"></span></button>
+        <button class="ptab" type="button" data-step="1"><b>2</b><span data-i18n="path.s2.t"></span></button>
+        <button class="ptab" type="button" data-step="2"><b>3</b><span data-i18n="path.s3.t"></span></button>
+        <button class="ptab" type="button" data-step="3"><b>4</b><span data-i18n="path.s4.t"></span></button>
+      </div>
+      <div class="ppanel on" data-panel="0">
+        <div class="pbig"><b data-i18n="path.s1.n"></b><i data-i18n="path.s1.cap"></i></div>
+        <div class="ptext">
+          <p data-i18n="path.s1.d"></p>
+          <pre class="pcode"># §6 features — two feature sets, one pipeline
+cat_cols = ["course_name", "final_cc_cname_DI", "LoE_DI", "gender"]
+num_a    = ["YoB"]                                  # A: known at registration
+num_b    = ["YoB", "ndays_act", "nevents", "nplay_video",
+            "nchapters", "nforum_posts", "viewed", "explored"]   # B: + engagement</pre>
+      <div class="pwhat">
+        <p class="ar">cat_cols فيها الأعمدة النصية الأربعة اللي بتتحوّل لأرقام قبل الموديل. num_a فيها عمود رقمي واحد: سنة الميلاد. num_b فيها نفس العمود زائد سبعة أعمدة من سلوك الطالب جوه الكورس.</p>
+        <p class="en">cat_cols lists the four text columns that get turned into numbers before the model sees them. num_a holds a single numeric column, the birth year. num_b holds that same column plus the seven columns of what the student did inside the course.</p>
+      </div>
+
+        </div>
+      </div>
+      <div class="ppanel" data-panel="1">
+        <div class="pbig"><b data-i18n="path.s2.n"></b><i data-i18n="path.s2.cap"></i></div>
+        <div class="ptext">
+          <p data-i18n="path.s2.d"></p>
+          <pre class="pcode"># §6a split — one 15% sample, split once by student
+model_data = (clean
+    .withColumn("group_id", F.pmod(F.hash("userid_DI"), 10))
+    .sample(fraction=0.15, seed=42))
+
+train = model_data.filter("group_id &lt; 8")    # 80%
+test  = model_data.filter("group_id &gt;= 8")   # 20%
+
+train.select("userid_DI").intersect(test.select("userid_DI")).count()   # 0</pre>
+      <div class="pwhat">
+        <p class="ar">pmod على hash الـ userid بيحوّل كل طالب لرقم من 0 لـ 9، فالتقسيم بيمشي بالطالب مش بالصف. sample بـ seed 42 بياخد 15٪ من الصفوف بشكل ثابت في كل تشغيل. فلترة group_id بتقسّمهم ٨٠٪ تدريب و٢٠٪ اختبار، وintersect بيعدّ الطلاب اللي ظهروا في الجهتين والرقم لازم يطلع 0.</p>
+        <p class="en">pmod on the hashed student id turns each student into a digit from 0 to 9, so the split follows the student and not the row. sample with seed 42 takes 15% of the rows, the same ones on every run. The group_id filters cut them into 80% train and 20% test, and the intersect count returns the students that appear on both sides, which has to print 0.</p>
+      </div>
+
+        </div>
+      </div>
+      <div class="ppanel" data-panel="2">
+        <div class="pbig"><b data-i18n="path.s3.n"></b><i data-i18n="path.s3.cap"></i></div>
+        <div class="ptext">
+          <p data-i18n="path.s3.d"></p>
+          <p class="pwhy" data-i18n="path.s3.why"></p>
+          <pre class="pcode"># §6a / §6b — four models per question, each run on A and on B
+models_a = [LinearRegression(...), RandomForestRegressor(...)]   # grade
+models_b = [LogisticRegression(...), RandomForestClassifier(...)] # certificate
+
+for name, model, feats in models_a:   # feats = num_a, then num_b
+    fitted = make_pipeline(model, feats).fit(train_a)
+    ... rmse / r2 on test_a</pre>
+      <div class="pwhat">
+        <p class="ar">كل سطر في القايمة فيه الموديل وإعداداته والفيتشرز اللي هيقراها، num_a أو num_b. make_pipeline بيبني السلسلة بالترتيب: الأعمدة النصية لأرقام، كل الأعمدة في vector واحد، وبعدها الموديل. اللوب بيدرّب كل موديل على train_a وبيحسب rmse وr2 على test_a.</p>
+        <p class="en">Each line in the list holds a model, its settings, and the feature list it reads, num_a or num_b. make_pipeline builds the chain in order: text columns into numbers, every column into one vector, then the model. The loop fits each model on train_a and scores rmse and r2 on test_a.</p>
+      </div>
+
+        </div>
+      </div>
+      <div class="ppanel" data-panel="3">
+        <div class="pbig"><b data-i18n="path.s4.n"></b><i data-i18n="path.s4.cap"></i></div>
+        <div class="ptext">
+          <p data-i18n="path.s4.d"></p>
+          <pre class="pcode"># §7 final summary — the best row of each results table
+reg_res = spark.read.parquet("regression_results.parquet").orderBy("rmse").collect()
+clf_res = spark.read.parquet("classification_results.parquet").orderBy(F.col("auc").desc()).collect()
+
+best_reg, best_clf = reg_res[0], clf_res[0]
+print(f"6a best regression : {best_reg['model']} (RMSE {best_reg['rmse']:.4f}, R2 {best_reg['r2']:.4f})")
+print(f"6b best classifier : {best_clf['model']} (AUC {best_clf['auc']:.4f}, F1 {best_clf['f1_certificate']:.4f})")</pre>
+      <div class="pwhat">
+        <p class="ar">الأسطر دي بتقرا جدولي النتائج من parquet وبتاخد أحسن صف في كل واحد: أقل rmse في التوقع وأعلى auc في التصنيف. وبعدها بتطبع اسم الموديل الكسبان وأرقامه — RMSE وR² للتوقع، AUC وF1 للتصنيف.</p>
+        <p class="en">These lines read the two result tables back from parquet and take the best row in each: the lowest rmse for the prediction and the highest auc for the classification. They then print the winning model and its numbers, RMSE and R2 for the regression, AUC and F1 for the classifier.</p>
+      </div>
+
+        </div>
+      </div>
+    </div>
     <div class="models" id="models-grid"></div>
     <div class="honest reveal">
       <h4 data-i18n="models.honestT"></h4>
@@ -657,36 +819,24 @@ code{font-family:var(--f-mono); font-size:.88em; padding:.12em .4em; border-radi
       <p class="lead" data-i18n="game.lead"></p>
     </div>
     <div id="pool-ph"></div>
+    <div id="run" class="runanchor"></div>
     <div class="setup" id="setup">
-      <div class="stitle" data-i18n="setup.title"></div>
-      <div class="intro3">
-        <div class="icard">
-          <div class="itag" data-i18n="intro.1.tag"></div>
-          <div class="iline" data-i18n="intro.1.line"></div>
-        </div>
-        <div class="icard">
-          <div class="itag" data-i18n="intro.2.tag"></div>
-          <div class="iline" data-i18n="intro.2.line"></div>
-        </div>
-        <div class="icard">
-          <div class="itag" data-i18n="intro.3.tag"></div>
-          <div class="iline" data-i18n="intro.3.line"></div>
-        </div>
+      <div class="sline" data-i18n="setup.line"></div>
+      <div class="roundstrip">
+        <span class="rchip"><b>1</b><i data-i18n="rs.1"></i></span>
+        <span class="rchip"><b>2</b><i data-i18n="rs.2"></i></span>
+        <span class="rchip"><b>3</b><i data-i18n="rs.3"></i></span>
+        <span class="rchip"><b>4</b><i data-i18n="rs.4"></i></span>
+        <span class="rchip"><b>5</b><i data-i18n="rs.5"></i></span>
       </div>
-      <div class="srow">
-        <label class="sf"><span data-i18n="setup.you"></span><input id="name-a" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
-        <label class="sf"><span data-i18n="setup.co"></span><input id="name-b" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
-      </div>
-      <button class="btn" id="btn-start" type="button" data-i18n="setup.start"></button>
+      <button class="btn big" id="btn-start" type="button" data-i18n="setup.start"></button>
     </div>
     <div class="hud" id="hud">
       <div class="matchbar" id="matchbar">
         <span class="mround"><span data-i18n="match.round"></span> <b id="hud-round">1/5</b></span>
-        <span class="mtotals">
-          <i id="lbl-p1">اللاعب ١</i><b class="mg" id="wins-p1">0</b>
-          <span class="sep">·</span>
-          <i id="lbl-p2">اللاعب ٢</i><b class="mg2" id="wins-p2">0</b>
-        </span>
+        <span class="pips" id="pips"></span>
+        <span class="macc" id="macc"></span>
+
         <span class="mtarget" id="match-target" data-i18n="match.target"></span>
       </div>
       <div class="pill c"><b id="hud-challenge">—</b><span data-i18n="hud.challenge"></span></div>
@@ -853,7 +1003,7 @@ window.I18N = {
   ar: {
     "brand": "مين بيكمّل؟",
     "nav.start": "البداية", "nav.data": "١ · الداتا", "nav.who": "٢ · مين بيكمّل",
-    "nav.models": "٣ · الموديلين", "nav.game": "٤ · فريقك", "nav.close": "الختام",
+    "nav.models": "٣ · الموديلين", "nav.game": "٤ · فريقك", "nav.run": "▶ جولة الموديل", "nav.close": "الختام",
     "ctrl.theme": "الوضع", "ctrl.lang": "EN",
 
     "hero.kicker": "Big Data Analytics · PySpark",
@@ -880,6 +1030,17 @@ window.I18N = {
     "who.lead": "قارنّا الوسيط (median) بين اللي خدوا شهادة واللي لأ. الوسيط مش المتوسط: رقم في النص بالظبط، عشان شوية طلبة شغالين جدًا ميخلّوش الرقم يكدب.",
     "who.verdict": "الفرق مش صغير، الفرق <b>عشرات الأضعاف</b>. اللي خد شهادة كان بيدخل المنصة عشرات المرات، وبيفتح شباتر، وبيتفرج على فيديوهات. اللي لأ، سجّل وقفل.",
 
+    "path.kicker": "مسار الموديل · ٤ خطوات", "path.h3": "من الفيتشرز للنتيجة، خطوة بخطوة",
+    "path.s1.t": "الفيتشرز", "path.s2.t": "التقسيم", "path.s3.t": "الموديلات", "path.s4.t": "النتيجة",
+    "path.s1.n": "8", "path.s1.cap": "أعمدة رقمية في B، وعمود واحد في A",
+    "path.s1.d": "مجموعتين مقصودين: A فيها اللي معروف قبل ما الكورس يبدأ — سنة الميلاد، والكورس، والبلد، والتعليم، والنوع. B تزوّد عليهم ٧ أعمدة من اللي الطالب عمله فعلًا جوه الكورس، عشان نقدر نقول إيه اللي نعرفه سلفًا وإيه اللي بيفرق.",
+    "path.s2.n": "0", "path.s2.cap": "طالب ظاهر في الجهتين",
+    "path.s2.d": "بناخد عيّنة ١٥٪ من الصفوف، والتقسيم بيتم بالطالب نفسه مش بالصف: كل طالب بيروح لجهة واحدة بس — ٨٠٪ تدريب و٢٠٪ اختبار — فالنتيجة مش بتتحسن لأن الموديل شاف نفس الطالب قبل كده.",
+    "path.s3.n": "8", "path.s3.cap": "موديلات اتجربت",
+    "path.s3.d": "أربعة موديلات لكل سؤال — خطّي وشجرة قرار — وكل واحد بيتشغّل مرتين: مرة على A ومرة على B، فاللي بيتغيّر بين التجربتين هو الفيتشرز بس، مش الموديل.",
+    "path.s3.why": "الشجرة كسبت في الدرجة (R² 0.7604 ضد 0.6406) لأن علاقة السلوك بالدرجة مش خطية، واللوجستيك كسب في الشهادة (AUC 0.9943 ضد 0.9928) لأن الفصل شبه خطي.",
+    "path.s4.n": "0.994", "path.s4.cap": "AUC لأفضل موديل (B)",
+    "path.s4.d": "الفيتشرز السلوكية نقلت AUC من 0.739 لـ 0.994 وR² من 0.0286 لـ 0.7604 — يعني التسجيل لوحده تقريبًا مش بيفسّر حاجة، واللي بيفسّر هو اللي الطالب بيعمله.",
     "models.kicker": "المحطة ٣ · الموديلين",
     "models.h2": "نجرّب نتوقعها بمعلومتين مختلفتين",
     "models.lead": "جرّبنا نفس الموديل مرتين. مرة بمعرفة <b>وقت التسجيل بس</b>، ومرة كمان بسلوك الطالب <b>أثناء الكورس</b>. الفرق بين النتيجتين هو المشروع كله.",
@@ -887,8 +1048,8 @@ window.I18N = {
     "models.honestP": "الموديل القوي بيشوف سلوك حصل <b>أثناء</b> الكورس، يعني بيوصف النتيجة أكتر ما بيتوقعها. الموديل الضعيف هو اللي تقدر تعرفه <b>قبل</b> ما الكورس يبدأ. الرقمين حقيقيين، والفرق بينهم هو اللي بيقول: التسجيل لوحده مبيقولش حاجة، اللي بيقول هو اللي عمله.",
 
     "game.kicker": "المحطة ٤ · اللعبة",
-    "game.h2": "خمس جولات، خمس تحديات، والحكم الموديل",
-    "game.lead": "الماتش خمس جولات بالكتير، وأول واحد يكسب ٣ جولات ياخد الماتش. كل جولة تحدي من خمسة بيتناوبوا: <b>المواجهة</b> — كارتين من نفس الكورس وواحد بس خد شهادة؛ <b>الميزانية</b> — أربع كروت و١٠٠ نقطة توزّعها، واللي خد شهادة بيرجّع ضعف اللي حطيته؛ <b>تحدي الموديل</b> — الموديل يقول رأيه وإنت توافق أو تعترض؛ <b>تحدي العكس</b> — الموديل يقول نتيجة وسببها وإنت تحكم صح ولا غلط؛ <b>تحدي التوقع</b> — رقم واحد حقيقي قدامك وتتوقع الرقم التاني. الموديل بيلعب نفس التحدي للاعب التاني على كروته هو. كل رقم على الكارت من الداتا، والحقيقة بتظهر بعد ما تثبّت، ودقة الموديل بتظهر في الآخر كسجل الحكم مش كمنافس.",
+    "game.h2": "خمس جولات، وقرار واحد في كل جولة",
+    "game.lead": "خمس كروت من الداتا الحقيقية. الكارت بيوريك كل أرقام الطالب، وإنت بتقرر: هياخد شهادة ولا لأ. الموديل بيقرر على نفس الكارت، وفي الآخر بتشوف مين كان أقرب للحقيقة.",
     "hud.points": "نقطة", "hud.opens": "كروت مفتوحة",
     "team.you": "إنت", "team.guest": "الضيف", "team.model": "الموديل",
     "btn.lock": "ثبّت إجابتك", "btn.locked": "اتثبّتت", "btn.new": "جولة جديدة",
@@ -908,20 +1069,21 @@ window.I18N = {
     "card.open": "افتح · 250", "card.cert": "خد شهادة ✓", "card.nocert": "من غير شهادة",
     "model.auc": "AUC · توقع الشهادة", "model.r2": "توقع الدرجة (R²)", "model.feats": "عدد الميزات",
     "res.you": "إنت", "res.guest": "الضيف", "res.model": "الموديل",
+    "rev.correct": "صح", "rev.wrong": "غلط", "acc.label": "دقة الموديل",
     "res.hits": "شهادات في فريقك", "res.left": "باقي", "res.pts": "نقطة", "res.cards": "كروت", "res.noreveal": "من غير كشف",
     "res.legend": "أمبر = اللاعب|بنفسجي = الموديل|✓ = خد شهادة فعلاً|كل الكروت من الـtest split",
-    "match.round": "الجولة", "match.target": "أول واحد يكسب ٣ جولات",
+    "match.round": "الجولة", "match.target": "٥ جولات · الموديل هو اللي بيتقيّم",
     "match.win.guest": "الضيف كسب الماتش", "match.win.model": "الموديل كسب الماتش", "match.win.line": "{n} كسب الماتش",
-    "match.final": "خمس جولات وخمس تحديات، والموديل بيلعب للاعب التاني على كروته — والحقيقة دايمًا من الداتا.",
+    "match.final": "الموديل اتاختبر قدام الجمهور على نفس الكروت — والحقيقة دايمًا من الداتا.",
     "match.newmatch": "ماتش جديد", "match.tie": "تعادل — جولة فاصلة",
-    "setup.title": "قبل ما نبدأ: اسم اللاعبين",
+    "setup.title": "قبل ما نبدأ",
     "setup.note": "كل لاعب بيلعب نفس التحديات على كروته هو: اللاعب الأول بيلعب بنفسه، واللاعب التاني الموديل بيلعب عنه. الاسمين بيظهروا في كل لوحة نتائج. لو سيبت الاسم فاضي، هنكتب \"اللاعب ١\" و\"اللاعب ٢\".",
-    "setup.you": "اسم اللاعب الأول", "setup.co": "اسم اللاعب التاني", "setup.start": "يلا نبدأ",
+    "setup.you": "اسم اللاعب الأول", "setup.co": "اسم اللاعب التاني", "setup.start": "يلا نبدأ", "rs.1": "كارت", "rs.2": "كارت", "rs.3": "كارت", "rs.4": "توقع رقم", "rs.5": "حكم الموديل",
     "player.1": "اللاعب ١", "player.2": "اللاعب ٢",
     "match.turn": "الدور", "hud.turn": "بيلعب دلوقتي",
     "btn.nextturn": "دور اللاعب التاني", "btn.final": "النتيجة النهائية",
     "match.tie.name": "تعادل", "match.tie.line": "تعادل — مفيش فايز",
-    "win.label": "الماتش خلص", "win.close": "شوف الكروت",
+    "win.label": "النتيجة", "win.of": "من", "win.close": "شوف الكروت",
     "team.label": "الفريق", "team.site": "الموقع واللعبة: يوسف حمدي ومحمود بدران",
     "res.random": "تخمين عشوائي في الجولة دي ≈ {e} من {s} ({c} فائز من {n})",
     "res.msg": "الموديل شاف <b>بيانات الـ{n} كلهم مرة واحدة</b>، وكان معاك <b>{k} كروت بس</b>. ده الفرق الحقيقي: مش إنه أذكى، هو بيقرا اللي مش متاح لك. وفي الجولة دي جاب <b>{h} من {s}</b>. قوي، بس مش مثالي: الـAUC بتاعه {auc} مش 1.000، يعني بيدخل غلط أحياناً.",
@@ -946,14 +1108,14 @@ window.I18N = {
     "res.right": "صح",
     "res.wrong": "غلط",
     "res.draw": "تعادل في الجولة",
-    "res.vs": "ضد",
+    "res.vs": "·",
     "res.modelplays": "الموديل بيلعب",
     "res.round": "الجولة {n}",
     "res.duel": "الكارتين من نفس الكورس، وواحد بس منهم خد شهادة.",
     "res.budget": "١٠٠ نقطة: اللي خد شهادة رجّع ضعف النقطة، واللي لأ رجّع صفر.",
     "res.mcall": "الموديل قال: {s}. والحقيقة من الداتا ظهرت على الكارت.",
     "res.take": "{n} خد الجولة.",
-    "win.acc": "سجل الحكم: الموديل طابق الحقيقة في {h} من {p} قرار — غلط في {e}٪.",
+    "win.acc": "الموديل جاب {m} من {n} صح — يعني {e}٪.",
     "ch.4.name": "تحدي العكس",
     "ch.4.how": "الموديل قال نتيجة وسببها. احكم: صح ولا غلط؟",
     "ch.5.name": "تحدي التوقع",
@@ -979,13 +1141,32 @@ window.I18N = {
     "intro.2.tag": "الجولات",
     "intro.2.line": "خمس جولات، وأول واحد يكسب ٣ جولات ياخد الماتش.",
     "intro.3.tag": "التحديات",
-    "intro.3.line": "مواجهة، ميزانية، تحدي الموديل، تحدي العكس، تحدي التوقع — والموديل حكم مش لاعب."
+    "intro.3.line": "مواجهة، ميزانية، تحدي الموديل، تحدي العكس، تحدي التوقع — والموديل حكم مش لاعب.",
+    "setup.line": "خمس جولات من الداتا الحقيقية. إنت بتقرر في كل جولة، والموديل بيقرر على نفس الكارت، وفي الآخر بتشوف الموديل جاب كام من ٥.",
+    "hud.card": "الكارت",
+    "game.how": "كل رقم على الكارت من الداتا. اختار، وبعدها الحقيقة بتظهر.",
+    "call.ask": "الكارت ده هياخد شهادة؟",
+    "call.cert": "هياخد شهادة",
+    "call.nocert": "مش هياخد شهادة",
+    "res.your": "قرارك",
+    "res.model": "قرار الموديل",
+    "res.truth": "الحقيقة: {v}",
+    "res.calls": "إنت قلت {y}، والموديل قال {m}",
+    "res.duel2": "إنت اخترت {a}، والموديل اختار {b}. الشهادة كانت في {c}.", "res.truthpick": "الشهادة كانت في: {c}",
+    "res.pred2": "الرقم الحقيقي {v}. إنت قلت {p}، والموديل قال {m}.",
+    "res.judge2": "الموديل قال: {s}. الحقيقة: {v}.",
+    "res.closer": "إنت كنت أقرب.",
+    "res.closerM": "الموديل كان أقرب.",
+    "res.closerT": "الاتنين بعيد بنفس المسافة.",
+    "win.title": "خلصت الخمس جولات",
+    "win.line2": "ده الموديل وهو بيتاختبر على كروت حقيقية قدام الجمهور.",
+    "link.repo": "الكود على GitHub", "link.notebook": "النوتبوك", "link.drive": "فولدر الدريڤ"
   },
 
   en: {
     "brand": "Who finishes?",
     "nav.start": "Start", "nav.data": "1 · The data", "nav.who": "2 · Who finishes",
-    "nav.models": "3 · The models", "nav.game": "4 · Your team", "nav.close": "Close",
+    "nav.models": "3 · The models", "nav.game": "4 · Your team", "nav.run": "▶ Model run", "nav.close": "Close",
     "ctrl.theme": "Theme", "ctrl.lang": "AR",
 
     "hero.kicker": "Big Data Analytics · PySpark",
@@ -1012,15 +1193,26 @@ window.I18N = {
     "who.lead": "We compared medians between students who certified and students who did not. The median is not the average: it is the middle value, so a few heavy users cannot distort it.",
     "who.verdict": "The gap is not small, it is <b>tens of times</b>. Those who certified came back dozens of times, opened chapters, watched videos. The rest signed up and left.",
 
-    "models.kicker": "Station 3 · The models",
+    "path.kicker": "The model path · 4 steps", "path.h3": "From features to result, step by step",
+    "path.s1.t": "Features", "path.s2.t": "The split", "path.s3.t": "The models", "path.s4.t": "The result",
+    "path.s1.n": "8", "path.s1.cap": "numeric columns in B, one in A",
+    "path.s1.d": "Two sets on purpose: A holds what is known before the course starts — birth year, course, country, education, gender. B adds seven columns of what the student actually did inside the course, so we can separate what we know in advance from what makes the difference.",
+    "path.s2.n": "0", "path.s2.cap": "students on both sides",
+    "path.s2.d": "A 15% sample of the rows, split by student rather than by row: each student lands on one side only — 80% train, 20% test — so the score is not flattered by the model having seen the same student before.",
+    "path.s3.n": "8", "path.s3.cap": "models tried",
+    "path.s3.d": "Four models per question — a linear model and a random forest — and each is run twice, once on A and once on B, so the only thing that changes between runs is the features, not the model.",
+    "path.s3.why": "The forest won on grade (R² 0.7604 vs 0.6406) because the relation is not linear; logistic won on certificate (AUC 0.9943 vs 0.9928) because the separation is nearly linear.",
+    "path.s4.n": "0.994", "path.s4.cap": "AUC of the best model (B)",
+    "path.s4.d": "Engagement features moved AUC from 0.739 to 0.994 and R² from 0.0286 to 0.7604 — registration alone explains almost nothing; what the student does explains the rest.",
+"models.kicker": "Station 3 · The models",
     "models.h2": "Predicting with two kinds of information",
     "models.lead": "We ran the same model twice: once with <b>registration data only</b>, once with the student's behaviour <b>during the course</b>. The gap between the two results is the whole project.",
     "models.honestT": "Said plainly, before anyone asks",
     "models.honestP": "The strong model sees behaviour that happened <b>during</b> the course, so it describes the outcome more than it predicts it. The weak model is what you can know <b>before</b> the course starts. Both numbers are real, and the gap between them says: registration alone tells you nothing; what someone did is what tells you.",
 
     "game.kicker": "Station 4 · The game",
-    "game.h2": "Five rounds, five challenges, and the model as judge",
-    "game.lead": "The match runs five rounds at most, and the first to three round-wins takes it. Each round is one of five challenges: <b>the duel</b> — two cards from the same course, only one of them certified; <b>the budget</b> — four cards and 100 points to spread, and a certified card pays back double its stake; <b>the model's call</b> — the model states its call and you agree or object; <b>the reverse call</b> — the model states a result and its reason, and you judge right or wrong; <b>the prediction</b> — one real number is in front of you and you predict the other. The model plays the same challenge for the other player, on its own cards. Every number comes from the data, the truth shows after you commit, and the model's accuracy is reported at the end as the judge's record, not as a competitor's score.",
+    "game.h2": "Five cards, one call per round",
+    "game.lead": "Five real cards from the data. Each card shows a student’s numbers and you make the call: certificate or not. The model makes its own call on the same card, round after round, and at the end you see how many of the five it got.",
     "hud.points": "points", "hud.opens": "cards opened",
     "team.you": "You", "team.guest": "Guest", "team.model": "Model",
     "btn.lock": "Lock it in", "btn.locked": "Locked", "btn.new": "New round",
@@ -1042,18 +1234,18 @@ window.I18N = {
     "res.you": "You", "res.guest": "Guest", "res.model": "Model",
     "res.hits": "certificates in your team", "res.left": "left", "res.pts": "pts", "res.cards": "cards", "res.noreveal": "no reveals",
     "res.legend": "Amber = player|Purple = model|✓ = really certified|all cards from the test split",
-    "match.round": "Round", "match.target": "First to three rounds",
+    "match.round": "Round", "match.target": "Five rounds · the model is the one being scored",
     "match.win.guest": "The guest team wins the match", "match.win.model": "The model wins the match", "match.win.line": "{n} wins the match",
     "match.final": "Five rounds and five challenges, with the model playing the other player's cards — and the truth always from the data.",
     "match.newmatch": "New match", "match.tie": "Level — one more round decides it",
     "setup.title": "Before we start: the two players",
     "setup.note": "Both players face the same challenges on their own cards: the first player plays for themselves, the model plays for the second. Both names appear on every scoreboard. Leave a name empty and it becomes \"Player 1\" or \"Player 2\".",
-    "setup.you": "First player's name", "setup.co": "Second player's name", "setup.start": "Let's play",
+    "setup.you": "First player's name", "setup.co": "Second player's name", "setup.start": "Let's play", "rs.1": "Card", "rs.2": "Card", "rs.3": "Card", "rs.4": "Predict", "rs.5": "Judge the model",
     "player.1": "Player 1", "player.2": "Player 2",
     "match.turn": "Turn", "hud.turn": "playing now",
     "btn.nextturn": "Second player's turn", "btn.final": "Final score",
     "match.tie.name": "A draw", "match.tie.line": "A draw — no winner",
-    "win.label": "Match over", "win.close": "Back to the board",
+    "win.label": "Match over", "win.of": "of", "win.close": "Back to the board",
     "team.label": "Team", "team.site": "Site and game: Youssef Hamdy and Mahmoud Badran",
     "res.random": "Random guessing this round ≈ {e} of {s} ({c} certified of {n})",
     "res.msg": "The model read <b>all {n} students at once</b>; you had <b>only {k} looks</b>. That is the real gap: not that it is smarter, it reads what you cannot. This round it scored <b>{h} of {s}</b>. Strong, not perfect: its AUC is {auc}, not 1.000, so it still gets some wrong.",
@@ -1085,7 +1277,7 @@ window.I18N = {
     "res.budget": "100 points: a certified card paid back double its stake, an uncertified one paid nothing.",
     "res.mcall": "The model called it: {s}. The truth from the data is on the card.",
     "res.take": "{n} takes the round.",
-    "win.acc": "Judge's record: the model matched the truth in {h} of {p} calls — wrong on {e}%.",
+    "win.acc": "The model got {m} of {n} right — that is {e}%.",
     "ch.4.name": "The reverse call",
     "ch.4.how": "The model stated a result and its reason. Judge it: right or wrong?",
     "ch.5.name": "The prediction",
@@ -1111,9 +1303,31 @@ window.I18N = {
     "intro.2.tag": "Rounds",
     "intro.2.line": "Five rounds; the first to three round-wins takes the match.",
     "intro.3.tag": "Challenges",
-    "intro.3.line": "Duel, budget, the model's call, the reverse call, the prediction — and the model judges, it does not play."
+    "intro.3.line": "Duel, budget, the model's call, the reverse call, the prediction — and the model judges, it does not play.",
+    "rev.correct": "Right",
+    "rev.wrong": "Wrong",
+    "acc.label": "Model accuracy",
+    "setup.line": "Five rounds from the real data. You decide each round, the model decides on the same card, and at the end you see how many of the five it got.",
+    "hud.card": "The card",
+    "game.how": "Every number on the card comes from the data. Make your call, then the truth lands.",
+    "call.ask": "Will this card earn a certificate?",
+    "call.cert": "Earns a certificate",
+    "call.nocert": "No certificate",
+    "res.your": "Your call",
+    "res.truth": "The truth: {v}",
+    "res.calls": "You said {y}, the model said {m}",
+    "res.duel2": "You picked {a}, the model picked {b}. The certificate was in {c}.", "res.truthpick": "The certificate was in: {c}",
+    "res.pred2": "The real number is {v}. You said {p}, the model said {m}.",
+    "res.judge2": "The model said: {s}. The truth: {v}.",
+    "res.closer": "You were closer.",
+    "res.closerM": "The model was closer.",
+    "res.closerT": "You were equally close.",
+    "win.title": "Five rounds done",
+    "win.line2": "That is the model being tested on real cards, in front of the audience.",
+    "link.repo": "The code on GitHub",
+    "link.notebook": "The notebook",
+    "link.drive": "The Drive folder",
   }
-
 };
 
 window.LANG = 'ar';
@@ -1338,59 +1552,45 @@ window.__bootPrefs = function () {
     window.__navScroll = onScroll;
   })();
 
-  /* ================= the game — three challenges, five rounds ================= */
-  /* ================= the game v2 — three challenges, five rounds ================= */
+  /* ================= the game — five rounds from the real data ================= */
   const SP = window.STUDENT_POOL || {};
   const ALL = SP.students || [];
   const POOL = ALL.filter(s => !s.split || s.split === 'test');
-  const ROUND_TYPES = [1, 2, 3, 4, 5];   /* 1 duel · 2 budget · 3 model call · 4 reverse · 5 prediction */
-  const WIN_TARGET = 3, BUDGET = 100, STAKE_STEP = 10;
+  const ROUNDS = 5;
+  /* rounds 1-3 pick a certified card · round 4 predict a number · round 5 judge the model */
+  const roundKind = r => (r < 3 ? 'pick' : r === 3 ? 'predict' : 'judge');
 
   const S = {
     started: false, over: false,
-    names: { a: '', b: '' },
-    round: 0,                 /* index into ROUND_TYPES */
-    wins: { p1: 0, p2: 0 },
+    round: 0,
+    score: { player: 0, model: 0 },
     used: new Set(),
-    sets: { p1: [], p2: [] },
-    pick: null,               /* duel: card id */
-    verdict: null,            /* reverse: 'right' | 'wrong' */
-    pred: null,               /* prediction: option value */
-    claim: null, predOpts: null, revealed: false,
-    stake: {},                /* budget: id -> points */
-    call: null,               /* model call: boolean */
-    answer: null,             /* model call: 'agree' | 'object' */
+    kind: 'pick',
+    set: [],
+    pick: null,               /* pick: card id · predict: number · judge: 'right' | 'wrong' */
+    claim: null, predOpts: null,
+    revealed: false,
     phase: 'idle',            /* idle | play | reveal | over */
     last: null,
-    judge: { judged: 0, right: 0 },
     history: []
   };
 
   const cardsBox = $('#cards'), resultBox = $('#result');
   const lockBtn = $('#btn-lock'), nextBtn = $('#btn-next');
-  const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-  const keyOf = turn => (turn === 2 ? 'p2' : 'p1');
-  const nameOf = k => ((S.names[k === 'p2' ? 'b' : 'a'] || '').trim()) || t(k === 'p2' ? 'player.2' : 'player.1');
-  const roundType = () => ROUND_TYPES[Math.min(S.round, ROUND_TYPES.length - 1)];
   const fmtNum = v => Number(v).toLocaleString('en-US');
+  const playerName = () => t('team.you');
+  const modelName = () => t('team.model');
+  const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
   /* ---------- dealing ---------- */
-  function draw(n, opts) {
-    const o = opts || {};
-    let avail = POOL.filter(s => !S.used.has(s.id));
-    if (o.course) avail = avail.filter(s => s.course === o.course);
-    if (o.cert === true) avail = avail.filter(s => s.certified);
-    if (o.cert === false) avail = avail.filter(s => !s.certified);
-    const out = [];
-    for (let i = 0; i < n && avail.length; i++) {
-      const k = Math.floor(Math.random() * avail.length);
-      out.push(avail.splice(k, 1)[0]);
-    }
-    out.forEach(c => S.used.add(c.id));
-    return out;
+  function drawOne() {
+    const avail = POOL.filter(s => !S.used.has(s.id));
+    const src = avail.length ? avail : POOL;
+    const c = src[Math.floor(Math.random() * src.length)];
+    if (c) S.used.add(c.id);
+    return c;
   }
-
-  /* two cards of the same course, exactly one of them certified — a real coin-flip read */
+  /* two cards of the same course, exactly one certified */
   function drawDuel() {
     const avail = POOL.filter(s => !S.used.has(s.id));
     const byCourse = {};
@@ -1399,7 +1599,7 @@ window.__bootPrefs = function () {
       const g = byCourse[k];
       return g.some(s => s.certified) && g.some(s => !s.certified);
     });
-    if (!ok.length) return draw(2);
+    if (!ok.length) return [drawOne(), drawOne()].filter(Boolean);
     const course = ok[Math.floor(Math.random() * ok.length)];
     const g = byCourse[course];
     const yes = g.filter(s => s.certified), no = g.filter(s => !s.certified);
@@ -1407,20 +1607,10 @@ window.__bootPrefs = function () {
     pair.forEach(c => S.used.add(c.id));
     return shuffle(pair);
   }
-
-  function drawSet(type) {
-    if (type === 1) return drawDuel();
-    if (type === 2) return draw(4);
-    return draw(1);
-  }
-
-  /* ---- type 4: the model states a result plus its reason, and can be wrong ---- */
   function makeClaim(c) {
     const truthful = Math.random() < 0.5;
-    const saysCert = truthful ? !!c.certified : !c.certified;
-    return { saysCert: saysCert, truthful: truthful };
+    return { saysCert: truthful ? !!c.certified : !c.certified, truthful: truthful };
   }
-  /* ---- type 5: one real number is given, the player predicts another ---- */
   function makePrediction(c, pool) {
     const actual = c.nchapters;
     const opts = [actual];
@@ -1429,172 +1619,105 @@ window.__bootPrefs = function () {
       const v = others[Math.floor(Math.random() * others.length)];
       if (opts.indexOf(v) < 0) opts.push(v);
     }
-    while (opts.length < 3) opts.push(actual + opts.length * 2);
+    while (opts.length < 3) opts.push(actual + opts.length * 3);
     return { actual: actual, opts: shuffle(opts) };
   }
 
+  const pA = c => (c.pA != null ? c.pA : 0);
+  const pB = c => (c.pB != null ? c.pB : 0);
+  const modelCert = c => pB(c) >= 0.5;
+
   function dealRound() {
-    const type = roundType();
-    S.sets = { p1: drawSet(type), p2: drawSet(type) };
-    S.pick = null; S.stake = {}; S.call = null; S.answer = null; S.last = null;
-    S.verdict = null; S.pred = null; S.revealed = false;
-    S.claim = (type === 4 && S.sets.p1[0]) ? makeClaim(S.sets.p1[0]) : null;
-    S.predOpts = (type === 5 && S.sets.p1[0]) ? makePrediction(S.sets.p1[0], POOL) : null;
+    const kind = roundKind(S.round);
+    S.kind = kind; S.pick = null; S.last = null; S.revealed = false;
+    S.claim = null; S.predOpts = null;
+    if (kind === 'pick') S.set = drawDuel();
+    else {
+      const c = drawOne();
+      S.set = c ? [c] : [];
+      if (kind === 'predict' && c) S.predOpts = makePrediction(c, POOL);
+      if (kind === 'judge' && c) S.claim = makeClaim(c);
+    }
     S.phase = 'play';
     if (resultBox) { resultBox.classList.remove('show'); resultBox.innerHTML = ''; }
     if (nextBtn) nextBtn.hidden = true;
     renderHud(); renderCards(); renderResult();
   }
 
-  /* ---------- the model's own play ---------- */
-  const pA = c => (c.pA != null ? c.pA : 0);
-  const pB = c => (c.pB != null ? c.pB : 0);
-  /* the model reads the engagement numbers on the card; the judge line reads registration only */
-  const modelCert = c => pB(c) >= 0.5;
-
-  function modelPlay(type, set) {
-    if (type === 1) {
-      const best = set.slice().sort((a, b) => pB(b) - pB(a))[0];
-      return { cardId: best.id, right: !!best.certified };
-    }
-    if (type === 2) {
-      const sum = set.reduce((s, c) => s + Math.max(pB(c), 0.001), 0);
-      const alloc = {};
-      set.forEach(c => { alloc[c.id] = Math.round(BUDGET * Math.max(pB(c), 0.001) / sum / STAKE_STEP) * STAKE_STEP; });
-      let rest = BUDGET - Object.values(alloc).reduce((a, b) => a + b, 0);
-      const order = set.slice().sort((a, b) => pB(b) - pB(a));
-      for (let i = 0; rest > 0; i = (i + 1) % order.length) { alloc[order[i].id] += STAKE_STEP; rest -= STAKE_STEP; }
-      const payout = set.reduce((s, c) => s + (c.certified ? alloc[c.id] * 2 : 0), 0);
-      return { alloc: alloc, payout: payout };
-    }
-    if (type === 4) {
-      const c = set[0];
-      const says = modelCert(c) === S.claim.saysCert ? 'right' : 'wrong';
-      return { cardId: c.id, verdict: says, right: (says === 'right') === S.claim.truthful };
-    }
-    if (type === 5) {
-      const c = set[0];
-      const guess = Math.max(0, Math.round(c.ndays / 2));
-      const best = S.predOpts.opts.slice().sort((a, b) => Math.abs(a - guess) - Math.abs(b - guess))[0];
-      return { cardId: c.id, pick: best, right: best === S.predOpts.actual };
-    }
-    const c = set[0];
-    return { cardId: c.id, says: modelCert(c), right: modelCert(c) === !!c.certified };
-  }
-
   /* ---------- rendering ---------- */
-  function engLine(c, maskChapters) {
+  function engLine(c, mask) {
     return '<div class="eng">' +
       '<div><span>' + t('card.days') + '</span><b>' + fmtNum(c.ndays) + '</b></div>' +
-      '<div><span>' + t('card.chapters') + '</span><b>' + (maskChapters ? '•••' : fmtNum(c.nchapters)) + '</b></div>' +
+      '<div><span>' + t('card.chapters') + '</span><b>' + (mask ? '•••' : fmtNum(c.nchapters)) + '</b></div>' +
       '<div><span>' + t('card.videos') + '</span><b>' + fmtNum(c.nplay) + '</b></div>' +
       '<div><span>' + t('card.events') + '</span><b>' + fmtNum(c.nevents) + '</b></div>' +
       '</div>';
   }
-  function cardBase(c, extraCls, maskChapters) {
+  function cardBase(c, mask) {
     return '<div class="ctop"><span class="cdot"></span><span class="cname ltr">' + c.country + '</span>' +
       '<span style="margin-inline-start:auto;color:var(--dim2);font-family:var(--f-mono);font-size:.7rem">' + c.course + '</span></div>' +
       '<div class="meta"><div><i>' + t('card.loe') + ':</i> <span class="ltr">' + c.loe + '</span></div>' +
       '<div><i>' + t('card.born') + ':</i> <span class="num">' + c.yob + '</span> · <span class="ltr">' + c.gender + '</span></div></div>' +
-      engLine(c, maskChapters);
+      engLine(c, mask);
   }
 
   function renderCards() {
     if (!cardsBox) return;
-    const type = roundType();
     cardsBox.innerHTML = '';
-    cardsBox.className = 'cards ' + (type === 1 ? 'duel' : type === 2 ? 'budget' : 'one');
-    const set = S.sets.p1;
-    if (!set.length) return;
+    cardsBox.className = 'cards ' + (S.kind === 'pick' ? 'duel' : 'one');
+    if (!S.set.length) return;
+    const mask = S.kind === 'predict';
 
-    set.forEach(c => {
+    S.set.forEach(c => {
       const card = el('article', 'card');
       card.dataset.id = c.id;
-      let inner = cardBase(c, null, type === 5);
-      if (type === 1) {
+      let inner = cardBase(c, mask);
+      if (S.kind === 'pick') {
         if (S.pick === c.id) card.classList.add('inGuest');
         inner += '<div class="pickmark">' + (S.pick === c.id ? t('duel.picked') : t('duel.pick')) + '</div>';
         card.addEventListener('click', () => { if (S.phase === 'play') { S.pick = c.id; renderCards(); renderHud(); } });
       }
-      if (type === 2) {
-        const v = S.stake[c.id] || 0;
-        inner += '<div class="stake"><button class="sbtn" data-op="-1" type="button" aria-label="-">−</button>' +
-          '<b class="sval num">' + v + '</b>' +
-          '<button class="sbtn" data-op="1" type="button" aria-label="+">+</button></div>';
-        card.querySelectorAll && null;
-        setTimeout(() => {
-          card.querySelectorAll('.sbtn').forEach(b => b.addEventListener('click', ev => {
-            ev.stopPropagation();
-            if (S.phase !== 'play') return;
-            const op = Number(b.dataset.op) * STAKE_STEP;
-            const cur = S.stake[c.id] || 0;
-            const left = BUDGET - Object.values(S.stake).reduce((a, x) => a + x, 0);
-            const next = Math.max(0, Math.min(cur + op, cur + left));
-            if (next === cur) return;
-            S.stake[c.id] = next;
-            renderCards(); renderHud();
-          }));
-        }, 0);
+      if (S.kind === 'predict') {
+        const opts = S.predOpts ? S.predOpts.opts : [];
+        inner += '<div class="given">' + t('pred.given', { d: fmtNum(c.ndays) }) + '</div>' +
+          '<div class="predq">' + t('pred.ask') + '</div>' +
+          '<div class="predopts">' + opts.map(v =>
+            '<button class="btn opt' + (S.pick === v ? ' on' : '') + '" data-opt="' + v + '" type="button">' + fmtNum(v) + '</button>'
+          ).join('') + '</div>';
       }
-      if (type === 3) {
-        const says = modelCert(c);
-        inner += '<div class="mcall"><b>' + t('mcall.model') + '</b> ' +
-          '<span class="' + (says ? 'yes' : 'no') + '">' + t(says ? 'mcall.says.cert' : 'mcall.says.nocert') + '</span></div>' +
-          '<div class="answerbtns">' +
-          '<button class="btn ans' + (S.answer === 'agree' ? ' on' : '') + '" data-ans="agree" type="button">' + t('mcall.agree') + '</button>' +
-          '<button class="btn ans' + (S.answer === 'object' ? ' on' : '') + '" data-ans="object" type="button">' + t('mcall.object') + '</button>' +
-          '</div>';
-      }
-      if (type === 4) {
+      if (S.kind === 'judge') {
         const says = S.claim ? S.claim.saysCert : modelCert(c);
         inner += '<div class="mcall"><b>' + t('rev.model') + '</b> ' +
           '<span class="' + (says ? 'yes' : 'no') + '">' + t(says ? 'rev.says.cert' : 'rev.says.nocert') + '</span></div>' +
           '<div class="revreason">' + t('rev.reason', { d: fmtNum(c.ndays), e: fmtNum(c.nevents) }) + '</div>' +
           '<div class="answerbtns">' +
-          '<button class="btn ans' + (S.verdict === 'right' ? ' on' : '') + '" data-verdict="right" type="button">' + t('rev.judge.right') + '</button>' +
-          '<button class="btn ans' + (S.verdict === 'wrong' ? ' on' : '') + '" data-verdict="wrong" type="button">' + t('rev.judge.wrong') + '</button>' +
+          '<button class="btn ans' + (S.pick === 'right' ? ' on' : '') + '" data-verdict="right" type="button">' + t('rev.judge.right') + '</button>' +
+          '<button class="btn ans' + (S.pick === 'wrong' ? ' on' : '') + '" data-verdict="wrong" type="button">' + t('rev.judge.wrong') + '</button>' +
           '</div>';
       }
-      if (type === 5) {
-        const opts = S.predOpts ? S.predOpts.opts : [];
-        inner += '<div class="given">' + t('pred.given', { d: fmtNum(c.ndays) }) + '</div>' +
-          '<div class="predq">' + t('pred.ask') + '</div>' +
-          '<div class="predopts">' + opts.map(v =>
-            '<button class="btn opt' + (S.pred === v ? ' on' : '') + '" data-opt="' + v + '" type="button">' + fmtNum(v) + '</button>'
-          ).join('') + '</div>';
-      }
       card.innerHTML = inner;
-      if (type === 4) {
-        card.querySelectorAll('.ans').forEach(b => b.addEventListener('click', ev => {
-          ev.stopPropagation();
-          if (S.phase !== 'play') return;
-          S.verdict = b.dataset.verdict; renderCards(); renderHud();
-        }));
-      }
-      if (type === 5) {
+      if (S.kind === 'predict') {
         card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', ev => {
           ev.stopPropagation();
           if (S.phase !== 'play') return;
-          S.pred = Number(b.dataset.opt); renderCards(); renderHud();
+          S.pick = Number(b.dataset.opt); renderCards(); renderHud();
         }));
       }
-      if (type === 3) {
+      if (S.kind === 'judge') {
         card.querySelectorAll('.ans').forEach(b => b.addEventListener('click', ev => {
           ev.stopPropagation();
           if (S.phase !== 'play') return;
-          S.answer = b.dataset.ans; renderCards(); renderHud();
+          S.pick = b.dataset.verdict; renderCards(); renderHud();
         }));
       }
       cardsBox.appendChild(card);
     });
 
-    /* reveal: show the truth on every card once the round is committed */
     if (S.phase !== 'play' && S.last) {
       cardsBox.querySelectorAll('.card').forEach(node => {
-        const c = set.find(x => x.id === node.dataset.id);
+        const c = S.set.find(x => x.id === node.dataset.id);
         if (!c) return;
-        const badge = el('div', 'cert ' + (c.certified ? 'yes' : 'no'), t(c.certified ? 'card.cert' : 'card.nocert'));
-        node.appendChild(badge);
+        node.appendChild(el('div', 'cert ' + (c.certified ? 'yes' : 'no'), t(c.certified ? 'card.cert' : 'card.nocert')));
         if (c.certified) node.appendChild(el('div', 'hit'));
         if (S.revealed) {
           const box = el('div', 'fullrec');
@@ -1613,86 +1736,71 @@ window.__bootPrefs = function () {
   }
 
   function renderHud() {
-    const type = roundType();
-    const rn = $('#hud-round'), ch = $('#hud-challenge'), w1 = $('#wins-p1'), w2 = $('#wins-p2');
-    const l1 = $('#lbl-p1'), l2 = $('#lbl-p2');
-    if (rn) rn.textContent = (S.round + 1) + '/5';
-    if (ch) ch.textContent = t('ch.' + type + '.name');
-    if (w1) w1.textContent = S.wins.p1;
-    if (w2) w2.textContent = S.wins.p2;
-    if (l1) l1.textContent = nameOf('p1');
-    if (l2) l2.textContent = nameOf('p2');
+    const rn = $('#hud-round'), ch = $('#hud-challenge');
+    if (rn) rn.textContent = Math.min(S.round + 1, ROUNDS) + '/' + ROUNDS;
+    if (ch) ch.textContent = t('hud.card');
     if (lockBtn) {
-      const ready = S.phase !== 'play' ? true
-        : (type === 1 ? !!S.pick
-          : type === 2 ? Object.values(S.stake).reduce((a, b) => a + b, 0) === BUDGET
-            : type === 4 ? !!S.verdict
-              : type === 5 ? S.pred != null
-                : !!S.answer);
-      lockBtn.disabled = S.phase !== 'play' || !ready;
+      lockBtn.disabled = S.phase !== 'play' || S.pick == null;
       lockBtn.innerHTML = t(S.phase === 'play' ? 'btn.lock' : 'btn.locked');
     }
     const help = $('#hud-help');
-    if (help) help.innerHTML = t('ch.' + type + '.how', { left: BUDGET - Object.values(S.stake).reduce((a, b) => a + b, 0) });
+    if (help) help.innerHTML = t('game.how');
+    /* progress: one pip per round, filled behind him */
+    const pips = $('#pips');
+    if (pips) {
+      let h = '';
+      for (let k = 0; k < ROUNDS; k++) {
+        const cls = k < S.history.length ? 'done' : (k === S.history.length && S.phase !== 'over' ? 'cur' : '');
+        h += '<i class="' + cls + '"></i>';
+      }
+      pips.innerHTML = h;
+    }
+    /* the model's accuracy, moving round by round */
+    const macc = $('#macc');
+    if (macc) {
+      const n = S.history.length;
+      macc.innerHTML = n ? t('acc.label') + ' <b>' + S.score.model + '/' + n + '</b> · ' + pctOf(S.score.model, n) + '%' : '';
+    }
   }
 
-  /* ---------- commit + reveal ---------- */
+  /* ---------- commit ---------- */
   function commit() {
-    if (S.phase !== 'play') return;
-    const type = roundType();
-    if (type === 1 && !S.pick) return;
-    if (type === 2 && Object.values(S.stake).reduce((a, b) => a + b, 0) !== BUDGET) return;
-    if (type === 3 && !S.answer) return;
-    if (type === 4 && !S.verdict) return;
-    if (type === 5 && S.pred == null) return;
+    if (S.phase !== 'play' || S.pick == null || !S.set.length) return;
+    const kind = S.kind;
+    let playerRight = false, modelRight = false, modelPick = null, detail = {};
 
-    const model = modelPlay(type, S.sets.p2);
-    let p1Score = 0, p2Score = 0, detail = {};
-
-    if (type === 1) {
-      const mine = S.sets.p1.find(c => c.id === S.pick);
-      p1Score = mine && mine.certified ? 1 : 0;
-      p2Score = model.right ? 1 : 0;
-      detail = { mine: mine, modelCard: S.sets.p2.find(c => c.id === model.cardId) };
-      S.judge.judged++; if (model.right) S.judge.right++;
-    } else if (type === 2) {
-      p1Score = S.sets.p1.reduce((s, c) => s + (c.certified ? (S.stake[c.id] || 0) * 2 : 0), 0);
-      p2Score = model.payout;
-      detail = { alloc: model.alloc };
-      S.sets.p2.forEach(c => { if (model.alloc[c.id] > 0) { S.judge.judged++; if (c.certified) S.judge.right++; } });
-    } else if (type === 4) {
-      const c = S.sets.p1[0];
-      const p1Right = (S.verdict === 'right') === S.claim.truthful;
-      p1Score = p1Right ? 1 : 0;
-      p2Score = model.right ? 1 : 0;
-      detail = { card: c, says: S.claim.saysCert, verdict: S.verdict };
-      S.judge.judged++; if (model.right) S.judge.right++;
-    } else if (type === 5) {
-      const c = S.sets.p1[0];
-      p1Score = S.pred === S.predOpts.actual ? 1 : 0;
-      p2Score = model.right ? 1 : 0;
-      detail = { card: c, actual: S.predOpts.actual, pick: S.pred };
-      S.judge.judged++; if (model.right) S.judge.right++;
+    if (kind === 'pick') {
+      const mine = S.set.find(c => c.id === S.pick);
+      const best = S.set.slice().sort((a, b) => pB(b) - pB(a))[0];
+      playerRight = !!(mine && mine.certified);
+      modelRight = !!(best && best.certified);
+      modelPick = best;
+      detail = { mine: mine, modelCard: best, certified: S.set.filter(c => c.certified)[0] };
+    } else if (kind === 'predict') {
+      const c = S.set[0];
+      const guess = Math.max(0, Math.round(c.ndays / 2));
+      const best = S.predOpts.opts.slice().sort((a, b) => Math.abs(a - guess) - Math.abs(b - guess))[0];
+      playerRight = S.pick === S.predOpts.actual;
+      modelRight = best === S.predOpts.actual;
+      modelPick = best;
+      detail = { actual: S.predOpts.actual, mine: S.pick, model: best };
     } else {
-      const c = S.sets.p1[0];
-      const says = modelCert(c);
-      const p1Right = (S.answer === 'agree') === says ? !!c.certified : !c.certified;
-      p1Score = p1Right ? 1 : 0;
-      p2Score = model.right ? 1 : 0;
-      detail = { card: c, says: says };
-      S.judge.judged++; if (model.right) S.judge.right++;
+      const c = S.set[0];
+      const claim = S.claim || makeClaim(c);
+      playerRight = (S.pick === 'right') === claim.truthful;
+      modelRight = claim.saysCert === !!c.certified;
+      modelPick = claim.saysCert;
+      detail = { says: claim.saysCert, truth: !!c.certified };
     }
 
-    let winner = null;
-    if (p1Score > p2Score) winner = 'p1';
-    else if (p2Score > p1Score) winner = 'p2';
-    if (winner) S.wins[winner]++;
+    if (playerRight) S.score.player++;
+    if (modelRight) S.score.model++;
     S.phase = 'reveal';
-    S.last = { type: type, p1: p1Score, p2: p2Score, winner: winner, detail: detail, model: model };
+    S.last = { kind: kind, playerRight: playerRight, modelRight: modelRight, detail: detail, modelPick: modelPick };
     S.history.push(S.last);
     renderCards(); renderResult(); renderHud();
 
-    if (S.wins.p1 >= WIN_TARGET || S.wins.p2 >= WIN_TARGET || S.round >= ROUND_TYPES.length - 1) {
+    if (S.round >= ROUNDS - 1) {
       S.over = true; S.phase = 'over';
       setTimeout(() => { renderWinner(); showCelebration(); }, 700);
     } else if (nextBtn) {
@@ -1703,69 +1811,66 @@ window.__bootPrefs = function () {
 
   function renderResult() {
     if (!resultBox || !S.last) return;
-    const r = S.last, type = r.type;
-    const val = v => (type === 2 ? v : v ? t('res.right') : t('res.wrong'));
-    const who = r.winner === 'p1' ? nameOf('p1') : r.winner === 'p2' ? nameOf('p2') : t('res.draw');
+    const r = S.last, d = r.detail;
+    const yes = v => v ? t('card.cert') : t('card.nocert');
     let line = '';
-    if (type === 1) {
-      line = t('res.duel', { a: r.detail.mine ? r.detail.mine.course : '—', n: nameOf('p1') });
-    } else if (type === 2) {
-      line = t('res.budget', { b: BUDGET });
-    } else if (type === 4) {
-      line = t('res.rev', { s: t(r.detail.says ? 'rev.says.cert' : 'rev.says.nocert'), v: t(r.detail.card.certified ? 'card.cert' : 'card.nocert') });
-    } else if (type === 5) {
-      line = t('res.pred', { a: fmtNum(r.detail.actual), p: fmtNum(r.detail.pick) });
+    if (r.kind === 'pick') {
+      const L = v => '\u200F<span class="ltr">' + v + '</span>\u200F';
+      line = t('res.truthpick', { c: L(d.certified ? d.certified.country : '—') });
+    } else if (r.kind === 'predict') {
+      const dm = Math.abs(d.mine - d.actual), dmo = Math.abs(d.model - d.actual);
+      const closer = dm < dmo ? t('res.closer') : dm > dmo ? t('res.closerM') : t('res.closerT');
+      line = t('res.pred2', { v: fmtNum(d.actual), p: fmtNum(d.mine), m: fmtNum(d.model) }) + ' ' + closer;
     } else {
-      line = t('res.mcall', { s: t(r.detail.says ? 'mcall.says.cert' : 'mcall.says.nocert') });
+      line = t('res.judge2', { s: t(d.says ? 'rev.says.cert' : 'rev.says.nocert'), v: yes(d.truth) });
+    }
+    /* what he answered, and what the model answered, side by side */
+    let mineTxt = '', modelTxt = '';
+    if (r.kind === 'pick') {
+      mineTxt = d.mine ? t(d.mine.certified ? 'card.cert' : 'card.nocert') : '—';
+      modelTxt = d.modelCard ? t(d.modelCard.certified ? 'card.cert' : 'card.nocert') : '—';
+    } else if (r.kind === 'predict') {
+      mineTxt = fmtNum(d.mine); modelTxt = fmtNum(d.model);
+    } else {
+      mineTxt = t(d.truth ? 'card.cert' : 'card.nocert');
+      modelTxt = t(d.says ? 'card.cert' : 'card.nocert');
     }
     resultBox.innerHTML =
-      '<div class="rhead">' + t('ch.' + type + '.name') + ' · ' + t('res.round', { n: S.round + 1 }) + '</div>' +
-      '<div class="scoreline">' +
-      '<div class="scorebox guest' + (r.winner === 'p1' ? ' win' : '') + '"><span>' + nameOf('p1') + '</span><b class="num">' + val(r.p1) + '</b></div>' +
-      '<div class="vs">' + t('res.vs') + '</div>' +
-      '<div class="scorebox model' + (r.winner === 'p2' ? ' win' : '') + '"><span>' + nameOf('p2') + ' · ' + t('res.modelplays') + '</span><b class="num">' + val(r.p2) + '</b></div>' +
+      '<div class="rhead">' + t('res.round', { n: S.round + 1 }) + '</div>' +
+      '<div class="verdict-big ' + (r.playerRight ? 'ok' : 'no') + '">' + t(r.playerRight ? 'rev.correct' : 'rev.wrong') + '</div>' +
+      '<div class="vs">' +
+      '<div class="vsbox"><span>' + t('res.you') + '</span><b>' + mineTxt + '</b></div>' +
+      '<div class="vsbox model"><span>' + t('res.model') + '</span><b>' + modelTxt + '</b></div>' +
       '</div>' +
       '<div class="rmsg">' + line + '</div>' +
-      '<div class="legend"><span>' + t('res.take', { n: who }) + '</span></div>' +
       '<button class="btn ghost small revealbtn" id="btn-reveal" type="button">' + t(S.revealed ? 'reveal.hide' : 'reveal.btn') + '</button>';
     resultBox.classList.add('show');
     const rb = resultBox.querySelector('#btn-reveal');
     if (rb) rb.addEventListener('click', () => { S.revealed = !S.revealed; renderCards(); renderResult(); });
   }
 
-  /* ---------- match end ---------- */
-  function winnerInfo() {
-    if (S.wins.p1 === S.wins.p2) return { tie: true, who: null };
-    return { tie: false, who: S.wins.p1 > S.wins.p2 ? 'p1' : 'p2' };
-  }
-  function accLine() {
-    const n = S.judge.judged, k = S.judge.right;
-    const e = n ? Math.round(100 * (1 - k / n)) : 0;
-    return t('win.acc', { h: k, p: n, e: e });
-  }
+  /* ---------- end screen ---------- */
+  const pctOf = (k, n) => (n ? Math.round(100 * k / n) : 0);
+  const endLine = () => t('win.acc', { m: S.score.model, n: ROUNDS, e: pctOf(S.score.model, ROUNDS) });
   function renderWinner() {
     const box = $('#winner');
     if (!box || !S.over) return;
-    const w = winnerInfo();
-    const nm = w.tie ? t('match.tie.name') : nameOf(w.who);
     box.innerHTML =
-      '<div class="wtitle ' + (w.tie ? 'tie' : 'g') + '">' + (w.tie ? t('match.tie.line') : t('match.win.line', { n: nm })) + '</div>' +
-      '<div class="wscore"><b class="g">' + S.wins.p1 + '</b><span class="d">·</span><b class="g2">' + S.wins.p2 + '</b></div>' +
-      '<div class="wacc">' + accLine() + '</div>' +
-      '<div class="wline">' + t('match.final') + '</div>' +
+      '<div class="wtitle g">' + t('win.title') + '</div>' +
+      '<div class="wscore"><b class="g2">' + S.score.model + '</b><span class="d">' + t('win.of') + '</span><b class="g2">' + ROUNDS + '</b></div>' +
+      '<div class="wacc">' + endLine() + '</div>' +
+      '<div class="wline">' + t('win.line2') + '</div>' +
       '<button class="btn" id="btn-newmatch" type="button">' + t('match.newmatch') + '</button>';
     box.classList.add('show');
     const nb = box.querySelector('#btn-newmatch');
     if (nb) nb.addEventListener('click', newMatch);
   }
   function fillCelebration() {
-    const w = winnerInfo();
     const nm = $('#win-name'), ln = $('#win-line'), acc = $('#win-acc'), tot = $('#win-totals');
-    if (nm) { nm.textContent = w.tie ? t('match.tie.name') : nameOf(w.who); nm.className = 'cname ' + (w.tie ? 'tie' : 'g'); }
-    if (tot) tot.innerHTML = '<div class="ct g"><span>' + nameOf('p1') + '</span><b>' + S.wins.p1 + '</b></div>' +
-      '<div class="ct g2"><span>' + nameOf('p2') + '</span><b>' + S.wins.p2 + '</b></div>';
-    if (acc) acc.textContent = accLine();
-    if (ln) ln.textContent = t('match.final');
+    if (nm) { nm.textContent = t('win.title'); nm.className = 'cname g'; }
+    if (tot) tot.innerHTML = '<div class="ct g2"><span>' + modelName() + '</span><b>' + S.score.model + ' ' + t('win.of') + ' ' + ROUNDS + '</b></div>';
+    if (acc) acc.textContent = endLine();
+    if (ln) ln.textContent = t('win.line2');
   }
   function confettiBurst() {
     const box = $('#confetti');
@@ -1783,6 +1888,9 @@ window.__bootPrefs = function () {
     const box = $('#celebrate');
     if (!box) return;
     fillCelebration();
+    const wb = $('#winner'); if (wb) wb.style.display = 'none';
+    /* nothing from the last round may sit under the celebration */
+    [resultBox, cardsBox, $('#hud'), $('#hud-help'), $('#turnbtns')].filter(Boolean).forEach(n => { n.style.display = 'none'; });
     box.classList.add('show');
     box.setAttribute('aria-hidden', 'false');
     confettiBurst();
@@ -1790,6 +1898,7 @@ window.__bootPrefs = function () {
   function closeCelebration() {
     const box = $('#celebrate');
     if (!box) return;
+    [resultBox, cardsBox, $('#hud'), $('#hud-help'), $('#turnbtns')].filter(Boolean).forEach(n => { n.style.display = ''; });
     box.classList.remove('show');
     box.setAttribute('aria-hidden', 'true');
     const c = $('#confetti'); if (c) c.innerHTML = '';
@@ -1800,27 +1909,21 @@ window.__bootPrefs = function () {
     const setup = $('#setup');
     if (setup) setup.hidden = !on;
     [$('#hud'), cardsBox, resultBox, $('#winner'), $('#turnbtns')].filter(Boolean).forEach(n => { n.hidden = on; });
-    if (on) {
-      const a = $('#name-a'), b = $('#name-b');
-      if (a) a.value = S.names.a;
-      if (b) b.value = S.names.b;
-    }
   }
   function startMatch() {
-    const wb = $('#winner'); if (wb) { wb.classList.remove('show'); wb.innerHTML = ''; }
-    const a = $('#name-a'), b = $('#name-b');
-    S.names = { a: a ? a.value : '', b: b ? b.value : '' };
+    const wb = $('#winner'); if (wb) { wb.classList.remove('show'); wb.innerHTML = ''; wb.style.display = ''; }
     S.started = true; S.over = false; S.round = 0;
-    S.wins = { p1: 0, p2: 0 }; S.judge = { judged: 0, right: 0 }; S.history = [];
+    S.score = { player: 0, model: 0 }; S.history = [];
     S.used = new Set();
     closeCelebration(); showSetup(false);
     dealRound();
+    const run = $('#hud'); if (run) run.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function newMatch() {
     S.started = false; S.over = false; S.round = 0;
-    S.wins = { p1: 0, p2: 0 }; S.judge = { judged: 0, right: 0 }; S.history = [];
-    S.used = new Set(); S.names = { a: '', b: '' };
-    S.sets = { p1: [], p2: [] }; S.pick = null; S.stake = {}; S.call = null; S.answer = null; S.last = null; S.phase = 'idle';
+    S.score = { player: 0, model: 0 }; S.history = [];
+    S.used = new Set();
+    S.set = []; S.pick = null; S.last = null; S.phase = 'idle';
     closeCelebration();
     if (resultBox) { resultBox.classList.remove('show'); resultBox.innerHTML = ''; }
     if (cardsBox) cardsBox.innerHTML = '';
@@ -1840,7 +1943,6 @@ window.__bootPrefs = function () {
   const nm2 = $('#btn-newmatch2'); if (nm2) nm2.addEventListener('click', newMatch);
   const cl = $('#btn-closematch'); if (cl) cl.addEventListener('click', closeCelebration);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCelebration(); });
-  [$('#name-a'), $('#name-b')].forEach(inp => { if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') startMatch(); }); });
 
   if (POOL.length && cardsBox) { showSetup(true); renderHud(); }
   else if (cardsBox) cardsBox.innerHTML = '<div class="rmsg">' + t('ph.missing') + '</div>';
@@ -1871,6 +1973,21 @@ window.__bootPrefs = function () {
   window.__nextRound = nextRound;
   window.__dealRound = dealRound;
   if (window.__bootPrefs) window.__bootPrefs();
+
+  /* ---------- the four-step model path ---------- */
+  (function(){
+    var bar=document.getElementById('pstepbar'); if(!bar) return;
+    var tabs=[].slice.call(bar.querySelectorAll('.ptab'));
+    var panels=[].slice.call(document.querySelectorAll('#path .ppanel'));
+    function go(i){
+      tabs.forEach(function(t,k){ t.classList.toggle('on',k===i); t.setAttribute('aria-selected',k===i?'true':'false'); });
+      panels.forEach(function(p,k){ p.classList.toggle('on',k===i); });
+    }
+    tabs.forEach(function(t,k){ t.addEventListener('click',function(){ go(k); }); });
+    go(0);
+    window.__pathGo=go;
+  })();
+
 })();
 
 </script>

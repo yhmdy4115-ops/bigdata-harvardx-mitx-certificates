@@ -176,56 +176,45 @@
     window.__navScroll = onScroll;
   })();
 
-  /* ================= the game — three challenges, five rounds ================= */
-  /* ================= the game v2 — three challenges, five rounds ================= */
+  /* ================= the game — five rounds from the real data ================= */
   const SP = window.STUDENT_POOL || {};
   const ALL = SP.students || [];
   const POOL = ALL.filter(s => !s.split || s.split === 'test');
-  const ROUND_TYPES = [1, 2, 3, 1, 2];   /* 1 duel · 2 budget · 3 model call */
-  const WIN_TARGET = 3, BUDGET = 100, STAKE_STEP = 10;
+  const ROUNDS = 5;
+  /* rounds 1-3 pick a certified card · round 4 predict a number · round 5 judge the model */
+  const roundKind = r => (r < 3 ? 'pick' : r === 3 ? 'predict' : 'judge');
 
   const S = {
     started: false, over: false,
-    names: { a: '', b: '' },
-    round: 0,                 /* index into ROUND_TYPES */
-    wins: { p1: 0, p2: 0 },
+    round: 0,
+    score: { player: 0, model: 0 },
     used: new Set(),
-    sets: { p1: [], p2: [] },
-    pick: null,               /* duel: card id */
-    stake: {},                /* budget: id -> points */
-    call: null,               /* model call: boolean */
-    answer: null,             /* model call: 'agree' | 'object' */
+    kind: 'pick',
+    set: [],
+    pick: null,               /* pick: card id · predict: number · judge: 'right' | 'wrong' */
+    claim: null, predOpts: null,
+    revealed: false,
     phase: 'idle',            /* idle | play | reveal | over */
     last: null,
-    judge: { judged: 0, right: 0 },
     history: []
   };
 
   const cardsBox = $('#cards'), resultBox = $('#result');
   const lockBtn = $('#btn-lock'), nextBtn = $('#btn-next');
-  const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-  const keyOf = turn => (turn === 2 ? 'p2' : 'p1');
-  const nameOf = k => ((S.names[k === 'p2' ? 'b' : 'a'] || '').trim()) || t(k === 'p2' ? 'player.2' : 'player.1');
-  const roundType = () => ROUND_TYPES[Math.min(S.round, ROUND_TYPES.length - 1)];
   const fmtNum = v => Number(v).toLocaleString('en-US');
+  const playerName = () => t('team.you');
+  const modelName = () => t('team.model');
+  const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
   /* ---------- dealing ---------- */
-  function draw(n, opts) {
-    const o = opts || {};
-    let avail = POOL.filter(s => !S.used.has(s.id));
-    if (o.course) avail = avail.filter(s => s.course === o.course);
-    if (o.cert === true) avail = avail.filter(s => s.certified);
-    if (o.cert === false) avail = avail.filter(s => !s.certified);
-    const out = [];
-    for (let i = 0; i < n && avail.length; i++) {
-      const k = Math.floor(Math.random() * avail.length);
-      out.push(avail.splice(k, 1)[0]);
-    }
-    out.forEach(c => S.used.add(c.id));
-    return out;
+  function drawOne() {
+    const avail = POOL.filter(s => !S.used.has(s.id));
+    const src = avail.length ? avail : POOL;
+    const c = src[Math.floor(Math.random() * src.length)];
+    if (c) S.used.add(c.id);
+    return c;
   }
-
-  /* two cards of the same course, exactly one of them certified — a real coin-flip read */
+  /* two cards of the same course, exactly one certified */
   function drawDuel() {
     const avail = POOL.filter(s => !S.used.has(s.id));
     const byCourse = {};
@@ -234,7 +223,7 @@
       const g = byCourse[k];
       return g.some(s => s.certified) && g.some(s => !s.certified);
     });
-    if (!ok.length) return draw(2);
+    if (!ok.length) return [drawOne(), drawOne()].filter(Boolean);
     const course = ok[Math.floor(Math.random() * ok.length)];
     const g = byCourse[course];
     const yes = g.filter(s => s.certified), no = g.filter(s => !s.certified);
@@ -242,196 +231,200 @@
     pair.forEach(c => S.used.add(c.id));
     return shuffle(pair);
   }
-
-  function drawSet(type) {
-    if (type === 1) return drawDuel();
-    if (type === 2) return draw(4);
-    return draw(1);
+  function makeClaim(c) {
+    const truthful = Math.random() < 0.5;
+    return { saysCert: truthful ? !!c.certified : !c.certified, truthful: truthful };
+  }
+  function makePrediction(c, pool) {
+    const actual = c.nchapters;
+    const opts = [actual];
+    const others = pool.filter(x => x.id !== c.id).map(x => x.nchapters);
+    while (opts.length < 3 && others.length) {
+      const v = others[Math.floor(Math.random() * others.length)];
+      if (opts.indexOf(v) < 0) opts.push(v);
+    }
+    while (opts.length < 3) opts.push(actual + opts.length * 3);
+    return { actual: actual, opts: shuffle(opts) };
   }
 
+  const pA = c => (c.pA != null ? c.pA : 0);
+  const pB = c => (c.pB != null ? c.pB : 0);
+  const modelCert = c => pB(c) >= 0.5;
+
   function dealRound() {
-    const type = roundType();
-    S.sets = { p1: drawSet(type), p2: drawSet(type) };
-    S.pick = null; S.stake = {}; S.call = null; S.answer = null; S.last = null;
+    const kind = roundKind(S.round);
+    S.kind = kind; S.pick = null; S.last = null; S.revealed = false;
+    S.claim = null; S.predOpts = null;
+    if (kind === 'pick') S.set = drawDuel();
+    else {
+      const c = drawOne();
+      S.set = c ? [c] : [];
+      if (kind === 'predict' && c) S.predOpts = makePrediction(c, POOL);
+      if (kind === 'judge' && c) S.claim = makeClaim(c);
+    }
     S.phase = 'play';
     if (resultBox) { resultBox.classList.remove('show'); resultBox.innerHTML = ''; }
     if (nextBtn) nextBtn.hidden = true;
     renderHud(); renderCards(); renderResult();
   }
 
-  /* ---------- the model's own play ---------- */
-  const pA = c => (c.pA != null ? c.pA : 0);
-  const pB = c => (c.pB != null ? c.pB : 0);
-  /* the model reads the engagement numbers on the card; the judge line reads registration only */
-  const modelCert = c => pB(c) >= 0.5;
-
-  function modelPlay(type, set) {
-    if (type === 1) {
-      const best = set.slice().sort((a, b) => pB(b) - pB(a))[0];
-      return { cardId: best.id, right: !!best.certified };
-    }
-    if (type === 2) {
-      const sum = set.reduce((s, c) => s + Math.max(pB(c), 0.001), 0);
-      const alloc = {};
-      set.forEach(c => { alloc[c.id] = Math.round(BUDGET * Math.max(pB(c), 0.001) / sum / STAKE_STEP) * STAKE_STEP; });
-      let rest = BUDGET - Object.values(alloc).reduce((a, b) => a + b, 0);
-      const order = set.slice().sort((a, b) => pB(b) - pB(a));
-      for (let i = 0; rest > 0; i = (i + 1) % order.length) { alloc[order[i].id] += STAKE_STEP; rest -= STAKE_STEP; }
-      const payout = set.reduce((s, c) => s + (c.certified ? alloc[c.id] * 2 : 0), 0);
-      return { alloc: alloc, payout: payout };
-    }
-    const c = set[0];
-    return { cardId: c.id, says: modelCert(c), right: modelCert(c) === !!c.certified };
-  }
-
   /* ---------- rendering ---------- */
-  function engLine(c) {
+  function engLine(c, mask) {
     return '<div class="eng">' +
       '<div><span>' + t('card.days') + '</span><b>' + fmtNum(c.ndays) + '</b></div>' +
-      '<div><span>' + t('card.chapters') + '</span><b>' + fmtNum(c.nchapters) + '</b></div>' +
+      '<div><span>' + t('card.chapters') + '</span><b>' + (mask ? '•••' : fmtNum(c.nchapters)) + '</b></div>' +
       '<div><span>' + t('card.videos') + '</span><b>' + fmtNum(c.nplay) + '</b></div>' +
       '<div><span>' + t('card.events') + '</span><b>' + fmtNum(c.nevents) + '</b></div>' +
       '</div>';
   }
-  function cardBase(c, extraCls) {
+  function cardBase(c, mask) {
     return '<div class="ctop"><span class="cdot"></span><span class="cname ltr">' + c.country + '</span>' +
       '<span style="margin-inline-start:auto;color:var(--dim2);font-family:var(--f-mono);font-size:.7rem">' + c.course + '</span></div>' +
       '<div class="meta"><div><i>' + t('card.loe') + ':</i> <span class="ltr">' + c.loe + '</span></div>' +
       '<div><i>' + t('card.born') + ':</i> <span class="num">' + c.yob + '</span> · <span class="ltr">' + c.gender + '</span></div></div>' +
-      engLine(c);
+      engLine(c, mask);
   }
 
   function renderCards() {
     if (!cardsBox) return;
-    const type = roundType();
     cardsBox.innerHTML = '';
-    cardsBox.className = 'cards ' + (type === 1 ? 'duel' : type === 2 ? 'budget' : 'one');
-    const set = S.sets.p1;
-    if (!set.length) return;
+    cardsBox.className = 'cards ' + (S.kind === 'pick' ? 'duel' : 'one');
+    if (!S.set.length) return;
+    const mask = S.kind === 'predict';
 
-    set.forEach(c => {
+    S.set.forEach(c => {
       const card = el('article', 'card');
       card.dataset.id = c.id;
-      let inner = cardBase(c);
-      if (type === 1) {
+      let inner = cardBase(c, mask);
+      if (S.kind === 'pick') {
         if (S.pick === c.id) card.classList.add('inGuest');
         inner += '<div class="pickmark">' + (S.pick === c.id ? t('duel.picked') : t('duel.pick')) + '</div>';
         card.addEventListener('click', () => { if (S.phase === 'play') { S.pick = c.id; renderCards(); renderHud(); } });
       }
-      if (type === 2) {
-        const v = S.stake[c.id] || 0;
-        inner += '<div class="stake"><button class="sbtn" data-op="-1" type="button" aria-label="-">−</button>' +
-          '<b class="sval num">' + v + '</b>' +
-          '<button class="sbtn" data-op="1" type="button" aria-label="+">+</button></div>';
-        card.querySelectorAll && null;
-        setTimeout(() => {
-          card.querySelectorAll('.sbtn').forEach(b => b.addEventListener('click', ev => {
-            ev.stopPropagation();
-            if (S.phase !== 'play') return;
-            const op = Number(b.dataset.op) * STAKE_STEP;
-            const cur = S.stake[c.id] || 0;
-            const left = BUDGET - Object.values(S.stake).reduce((a, x) => a + x, 0);
-            const next = Math.max(0, Math.min(cur + op, cur + left));
-            if (next === cur) return;
-            S.stake[c.id] = next;
-            renderCards(); renderHud();
-          }));
-        }, 0);
+      if (S.kind === 'predict') {
+        const opts = S.predOpts ? S.predOpts.opts : [];
+        inner += '<div class="given">' + t('pred.given', { d: fmtNum(c.ndays) }) + '</div>' +
+          '<div class="predq">' + t('pred.ask') + '</div>' +
+          '<div class="predopts">' + opts.map(v =>
+            '<button class="btn opt' + (S.pick === v ? ' on' : '') + '" data-opt="' + v + '" type="button">' + fmtNum(v) + '</button>'
+          ).join('') + '</div>';
       }
-      if (type === 3) {
-        const says = modelCert(c);
-        inner += '<div class="mcall"><b>' + t('mcall.model') + '</b> ' +
-          '<span class="' + (says ? 'yes' : 'no') + '">' + t(says ? 'mcall.says.cert' : 'mcall.says.nocert') + '</span></div>' +
+      if (S.kind === 'judge') {
+        const says = S.claim ? S.claim.saysCert : modelCert(c);
+        inner += '<div class="mcall"><b>' + t('rev.model') + '</b> ' +
+          '<span class="' + (says ? 'yes' : 'no') + '">' + t(says ? 'rev.says.cert' : 'rev.says.nocert') + '</span></div>' +
+          '<div class="revreason">' + t('rev.reason', { d: fmtNum(c.ndays), e: fmtNum(c.nevents) }) + '</div>' +
           '<div class="answerbtns">' +
-          '<button class="btn ans' + (S.answer === 'agree' ? ' on' : '') + '" data-ans="agree" type="button">' + t('mcall.agree') + '</button>' +
-          '<button class="btn ans' + (S.answer === 'object' ? ' on' : '') + '" data-ans="object" type="button">' + t('mcall.object') + '</button>' +
+          '<button class="btn ans' + (S.pick === 'right' ? ' on' : '') + '" data-verdict="right" type="button">' + t('rev.judge.right') + '</button>' +
+          '<button class="btn ans' + (S.pick === 'wrong' ? ' on' : '') + '" data-verdict="wrong" type="button">' + t('rev.judge.wrong') + '</button>' +
           '</div>';
       }
       card.innerHTML = inner;
-      if (type === 3) {
+      if (S.kind === 'predict') {
+        card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', ev => {
+          ev.stopPropagation();
+          if (S.phase !== 'play') return;
+          S.pick = Number(b.dataset.opt); renderCards(); renderHud();
+        }));
+      }
+      if (S.kind === 'judge') {
         card.querySelectorAll('.ans').forEach(b => b.addEventListener('click', ev => {
           ev.stopPropagation();
           if (S.phase !== 'play') return;
-          S.answer = b.dataset.ans; renderCards(); renderHud();
+          S.pick = b.dataset.verdict; renderCards(); renderHud();
         }));
       }
       cardsBox.appendChild(card);
     });
 
-    /* reveal: show the truth on every card once the round is committed */
     if (S.phase !== 'play' && S.last) {
       cardsBox.querySelectorAll('.card').forEach(node => {
-        const c = set.find(x => x.id === node.dataset.id);
+        const c = S.set.find(x => x.id === node.dataset.id);
         if (!c) return;
-        const badge = el('div', 'cert ' + (c.certified ? 'yes' : 'no'), t(c.certified ? 'card.cert' : 'card.nocert'));
-        node.appendChild(badge);
+        node.appendChild(el('div', 'cert ' + (c.certified ? 'yes' : 'no'), t(c.certified ? 'card.cert' : 'card.nocert')));
         if (c.certified) node.appendChild(el('div', 'hit'));
+        if (S.revealed) {
+          const box = el('div', 'fullrec');
+          box.innerHTML = '<div class="frhead">' + t('reveal.title') + '</div>' +
+            '<div class="frrow"><span>' + t('card.days') + '</span><b>' + fmtNum(c.ndays) + '</b></div>' +
+            '<div class="frrow"><span>' + t('card.chapters') + '</span><b>' + fmtNum(c.nchapters) + '</b></div>' +
+            '<div class="frrow"><span>' + t('card.videos') + '</span><b>' + fmtNum(c.nplay) + '</b></div>' +
+            '<div class="frrow"><span>' + t('card.events') + '</span><b>' + fmtNum(c.nevents) + '</b></div>' +
+            '<div class="frrow"><span>' + t('reveal.run') + '</span><b class="ltr">' + c.id + '</b></div>' +
+            '<div class="frrow"><span>' + t('reveal.read') + '</span><b>' + Math.round(pA(c) * 100) + '% / ' + Math.round(pB(c) * 100) + '%</b></div>';
+          node.appendChild(box);
+        }
       });
     }
     renderHud();
   }
 
   function renderHud() {
-    const type = roundType();
-    const rn = $('#hud-round'), ch = $('#hud-challenge'), w1 = $('#wins-p1'), w2 = $('#wins-p2');
-    const l1 = $('#lbl-p1'), l2 = $('#lbl-p2');
-    if (rn) rn.textContent = (S.round + 1) + '/5';
-    if (ch) ch.textContent = t('ch.' + type + '.name');
-    if (w1) w1.textContent = S.wins.p1;
-    if (w2) w2.textContent = S.wins.p2;
-    if (l1) l1.textContent = nameOf('p1');
-    if (l2) l2.textContent = nameOf('p2');
+    const rn = $('#hud-round'), ch = $('#hud-challenge');
+    if (rn) rn.textContent = Math.min(S.round + 1, ROUNDS) + '/' + ROUNDS;
+    if (ch) ch.textContent = t('hud.card');
     if (lockBtn) {
-      const ready = S.phase !== 'play' ? true : (type === 1 ? !!S.pick : type === 2 ? Object.values(S.stake).reduce((a, b) => a + b, 0) === BUDGET : !!S.answer);
-      lockBtn.disabled = S.phase !== 'play' || !ready;
+      lockBtn.disabled = S.phase !== 'play' || S.pick == null;
       lockBtn.innerHTML = t(S.phase === 'play' ? 'btn.lock' : 'btn.locked');
     }
     const help = $('#hud-help');
-    if (help) help.innerHTML = t('ch.' + type + '.how', { left: BUDGET - Object.values(S.stake).reduce((a, b) => a + b, 0) });
+    if (help) help.innerHTML = t('game.how');
+    /* progress: one pip per round, filled behind him */
+    const pips = $('#pips');
+    if (pips) {
+      let h = '';
+      for (let k = 0; k < ROUNDS; k++) {
+        const cls = k < S.history.length ? 'done' : (k === S.history.length && S.phase !== 'over' ? 'cur' : '');
+        h += '<i class="' + cls + '"></i>';
+      }
+      pips.innerHTML = h;
+    }
+    /* the model's accuracy, moving round by round */
+    const macc = $('#macc');
+    if (macc) {
+      const n = S.history.length;
+      macc.innerHTML = n ? t('acc.label') + ' <b>' + S.score.model + '/' + n + '</b> · ' + pctOf(S.score.model, n) + '%' : '';
+    }
   }
 
-  /* ---------- commit + reveal ---------- */
+  /* ---------- commit ---------- */
   function commit() {
-    if (S.phase !== 'play') return;
-    const type = roundType();
-    if (type === 1 && !S.pick) return;
-    if (type === 2 && Object.values(S.stake).reduce((a, b) => a + b, 0) !== BUDGET) return;
-    if (type === 3 && !S.answer) return;
+    if (S.phase !== 'play' || S.pick == null || !S.set.length) return;
+    const kind = S.kind;
+    let playerRight = false, modelRight = false, modelPick = null, detail = {};
 
-    const model = modelPlay(type, S.sets.p2);
-    let p1Score = 0, p2Score = 0, detail = {};
-
-    if (type === 1) {
-      const mine = S.sets.p1.find(c => c.id === S.pick);
-      p1Score = mine && mine.certified ? 1 : 0;
-      p2Score = model.right ? 1 : 0;
-      detail = { mine: mine, modelCard: S.sets.p2.find(c => c.id === model.cardId) };
-      S.judge.judged++; if (model.right) S.judge.right++;
-    } else if (type === 2) {
-      p1Score = S.sets.p1.reduce((s, c) => s + (c.certified ? (S.stake[c.id] || 0) * 2 : 0), 0);
-      p2Score = model.payout;
-      detail = { alloc: model.alloc };
-      S.sets.p2.forEach(c => { if (model.alloc[c.id] > 0) { S.judge.judged++; if (c.certified) S.judge.right++; } });
+    if (kind === 'pick') {
+      const mine = S.set.find(c => c.id === S.pick);
+      const best = S.set.slice().sort((a, b) => pB(b) - pB(a))[0];
+      playerRight = !!(mine && mine.certified);
+      modelRight = !!(best && best.certified);
+      modelPick = best;
+      detail = { mine: mine, modelCard: best, certified: S.set.filter(c => c.certified)[0] };
+    } else if (kind === 'predict') {
+      const c = S.set[0];
+      const guess = Math.max(0, Math.round(c.ndays / 2));
+      const best = S.predOpts.opts.slice().sort((a, b) => Math.abs(a - guess) - Math.abs(b - guess))[0];
+      playerRight = S.pick === S.predOpts.actual;
+      modelRight = best === S.predOpts.actual;
+      modelPick = best;
+      detail = { actual: S.predOpts.actual, mine: S.pick, model: best };
     } else {
-      const c = S.sets.p1[0];
-      const says = modelCert(c);
-      const p1Right = (S.answer === 'agree') === says ? !!c.certified : !c.certified;
-      p1Score = p1Right ? 1 : 0;
-      p2Score = model.right ? 1 : 0;
-      detail = { card: c, says: says };
-      S.judge.judged++; if (model.right) S.judge.right++;
+      const c = S.set[0];
+      const claim = S.claim || makeClaim(c);
+      playerRight = (S.pick === 'right') === claim.truthful;
+      modelRight = claim.saysCert === !!c.certified;
+      modelPick = claim.saysCert;
+      detail = { says: claim.saysCert, truth: !!c.certified };
     }
 
-    let winner = null;
-    if (p1Score > p2Score) winner = 'p1';
-    else if (p2Score > p1Score) winner = 'p2';
-    if (winner) S.wins[winner]++;
+    if (playerRight) S.score.player++;
+    if (modelRight) S.score.model++;
     S.phase = 'reveal';
-    S.last = { type: type, p1: p1Score, p2: p2Score, winner: winner, detail: detail, model: model };
+    S.last = { kind: kind, playerRight: playerRight, modelRight: modelRight, detail: detail, modelPick: modelPick };
     S.history.push(S.last);
     renderCards(); renderResult(); renderHud();
 
-    if (S.wins.p1 >= WIN_TARGET || S.wins.p2 >= WIN_TARGET || S.round >= ROUND_TYPES.length - 1) {
+    if (S.round >= ROUNDS - 1) {
       S.over = true; S.phase = 'over';
       setTimeout(() => { renderWinner(); showCelebration(); }, 700);
     } else if (nextBtn) {
@@ -442,62 +435,66 @@
 
   function renderResult() {
     if (!resultBox || !S.last) return;
-    const r = S.last, type = r.type;
-    const val = v => (type === 2 ? v : v ? t('res.right') : t('res.wrong'));
-    const who = r.winner === 'p1' ? nameOf('p1') : r.winner === 'p2' ? nameOf('p2') : t('res.draw');
+    const r = S.last, d = r.detail;
+    const yes = v => v ? t('card.cert') : t('card.nocert');
     let line = '';
-    if (type === 1) {
-      line = t('res.duel', { a: r.detail.mine ? r.detail.mine.course : '—', n: nameOf('p1') });
-    } else if (type === 2) {
-      line = t('res.budget', { b: BUDGET });
+    if (r.kind === 'pick') {
+      const L = v => '\u200F<span class="ltr">' + v + '</span>\u200F';
+      line = t('res.truthpick', { c: L(d.certified ? d.certified.country : '—') });
+    } else if (r.kind === 'predict') {
+      const dm = Math.abs(d.mine - d.actual), dmo = Math.abs(d.model - d.actual);
+      const closer = dm < dmo ? t('res.closer') : dm > dmo ? t('res.closerM') : t('res.closerT');
+      line = t('res.pred2', { v: fmtNum(d.actual), p: fmtNum(d.mine), m: fmtNum(d.model) }) + ' ' + closer;
     } else {
-      line = t('res.mcall', { s: t(r.detail.says ? 'mcall.says.cert' : 'mcall.says.nocert') });
+      line = t('res.judge2', { s: t(d.says ? 'rev.says.cert' : 'rev.says.nocert'), v: yes(d.truth) });
+    }
+    /* what he answered, and what the model answered, side by side */
+    let mineTxt = '', modelTxt = '';
+    if (r.kind === 'pick') {
+      mineTxt = d.mine ? t(d.mine.certified ? 'card.cert' : 'card.nocert') : '—';
+      modelTxt = d.modelCard ? t(d.modelCard.certified ? 'card.cert' : 'card.nocert') : '—';
+    } else if (r.kind === 'predict') {
+      mineTxt = fmtNum(d.mine); modelTxt = fmtNum(d.model);
+    } else {
+      mineTxt = t(d.truth ? 'card.cert' : 'card.nocert');
+      modelTxt = t(d.says ? 'card.cert' : 'card.nocert');
     }
     resultBox.innerHTML =
-      '<div class="rhead">' + t('ch.' + type + '.name') + ' · ' + t('res.round', { n: S.round + 1 }) + '</div>' +
-      '<div class="scoreline">' +
-      '<div class="scorebox guest' + (r.winner === 'p1' ? ' win' : '') + '"><span>' + nameOf('p1') + '</span><b class="num">' + val(r.p1) + '</b></div>' +
-      '<div class="vs">' + t('res.vs') + '</div>' +
-      '<div class="scorebox model' + (r.winner === 'p2' ? ' win' : '') + '"><span>' + nameOf('p2') + ' · ' + t('res.modelplays') + '</span><b class="num">' + val(r.p2) + '</b></div>' +
+      '<div class="rhead">' + t('res.round', { n: S.round + 1 }) + '</div>' +
+      '<div class="verdict-big ' + (r.playerRight ? 'ok' : 'no') + '">' + t(r.playerRight ? 'rev.correct' : 'rev.wrong') + '</div>' +
+      '<div class="vs">' +
+      '<div class="vsbox"><span>' + t('res.you') + '</span><b>' + mineTxt + '</b></div>' +
+      '<div class="vsbox model"><span>' + t('res.model') + '</span><b>' + modelTxt + '</b></div>' +
       '</div>' +
       '<div class="rmsg">' + line + '</div>' +
-      '<div class="legend"><span>' + t('res.take', { n: who }) + '</span></div>';
+      '<button class="btn ghost small revealbtn" id="btn-reveal" type="button">' + t(S.revealed ? 'reveal.hide' : 'reveal.btn') + '</button>';
     resultBox.classList.add('show');
+    const rb = resultBox.querySelector('#btn-reveal');
+    if (rb) rb.addEventListener('click', () => { S.revealed = !S.revealed; renderCards(); renderResult(); });
   }
 
-  /* ---------- match end ---------- */
-  function winnerInfo() {
-    if (S.wins.p1 === S.wins.p2) return { tie: true, who: null };
-    return { tie: false, who: S.wins.p1 > S.wins.p2 ? 'p1' : 'p2' };
-  }
-  function accLine() {
-    const n = S.judge.judged, k = S.judge.right;
-    const e = n ? Math.round(100 * (1 - k / n)) : 0;
-    return t('win.acc', { h: k, p: n, e: e });
-  }
+  /* ---------- end screen ---------- */
+  const pctOf = (k, n) => (n ? Math.round(100 * k / n) : 0);
+  const endLine = () => t('win.acc', { m: S.score.model, n: ROUNDS, e: pctOf(S.score.model, ROUNDS) });
   function renderWinner() {
     const box = $('#winner');
     if (!box || !S.over) return;
-    const w = winnerInfo();
-    const nm = w.tie ? t('match.tie.name') : nameOf(w.who);
     box.innerHTML =
-      '<div class="wtitle ' + (w.tie ? 'tie' : 'g') + '">' + (w.tie ? t('match.tie.line') : t('match.win.line', { n: nm })) + '</div>' +
-      '<div class="wscore"><b class="g">' + S.wins.p1 + '</b><span class="d">·</span><b class="g2">' + S.wins.p2 + '</b></div>' +
-      '<div class="wacc">' + accLine() + '</div>' +
-      '<div class="wline">' + t('match.final') + '</div>' +
+      '<div class="wtitle g">' + t('win.title') + '</div>' +
+      '<div class="wscore"><b class="g2">' + S.score.model + '</b><span class="d">' + t('win.of') + '</span><b class="g2">' + ROUNDS + '</b></div>' +
+      '<div class="wacc">' + endLine() + '</div>' +
+      '<div class="wline">' + t('win.line2') + '</div>' +
       '<button class="btn" id="btn-newmatch" type="button">' + t('match.newmatch') + '</button>';
     box.classList.add('show');
     const nb = box.querySelector('#btn-newmatch');
     if (nb) nb.addEventListener('click', newMatch);
   }
   function fillCelebration() {
-    const w = winnerInfo();
     const nm = $('#win-name'), ln = $('#win-line'), acc = $('#win-acc'), tot = $('#win-totals');
-    if (nm) { nm.textContent = w.tie ? t('match.tie.name') : nameOf(w.who); nm.className = 'cname ' + (w.tie ? 'tie' : 'g'); }
-    if (tot) tot.innerHTML = '<div class="ct g"><span>' + nameOf('p1') + '</span><b>' + S.wins.p1 + '</b></div>' +
-      '<div class="ct g2"><span>' + nameOf('p2') + '</span><b>' + S.wins.p2 + '</b></div>';
-    if (acc) acc.textContent = accLine();
-    if (ln) ln.textContent = t('match.final');
+    if (nm) { nm.textContent = t('win.title'); nm.className = 'cname g'; }
+    if (tot) tot.innerHTML = '<div class="ct g2"><span>' + modelName() + '</span><b>' + S.score.model + ' ' + t('win.of') + ' ' + ROUNDS + '</b></div>';
+    if (acc) acc.textContent = endLine();
+    if (ln) ln.textContent = t('win.line2');
   }
   function confettiBurst() {
     const box = $('#confetti');
@@ -515,6 +512,9 @@
     const box = $('#celebrate');
     if (!box) return;
     fillCelebration();
+    const wb = $('#winner'); if (wb) wb.style.display = 'none';
+    /* nothing from the last round may sit under the celebration */
+    [resultBox, cardsBox, $('#hud'), $('#hud-help'), $('#turnbtns')].filter(Boolean).forEach(n => { n.style.display = 'none'; });
     box.classList.add('show');
     box.setAttribute('aria-hidden', 'false');
     confettiBurst();
@@ -522,6 +522,7 @@
   function closeCelebration() {
     const box = $('#celebrate');
     if (!box) return;
+    [resultBox, cardsBox, $('#hud'), $('#hud-help'), $('#turnbtns')].filter(Boolean).forEach(n => { n.style.display = ''; });
     box.classList.remove('show');
     box.setAttribute('aria-hidden', 'true');
     const c = $('#confetti'); if (c) c.innerHTML = '';
@@ -532,26 +533,21 @@
     const setup = $('#setup');
     if (setup) setup.hidden = !on;
     [$('#hud'), cardsBox, resultBox, $('#winner'), $('#turnbtns')].filter(Boolean).forEach(n => { n.hidden = on; });
-    if (on) {
-      const a = $('#name-a'), b = $('#name-b');
-      if (a) a.value = S.names.a;
-      if (b) b.value = S.names.b;
-    }
   }
   function startMatch() {
-    const a = $('#name-a'), b = $('#name-b');
-    S.names = { a: a ? a.value : '', b: b ? b.value : '' };
+    const wb = $('#winner'); if (wb) { wb.classList.remove('show'); wb.innerHTML = ''; wb.style.display = ''; }
     S.started = true; S.over = false; S.round = 0;
-    S.wins = { p1: 0, p2: 0 }; S.judge = { judged: 0, right: 0 }; S.history = [];
+    S.score = { player: 0, model: 0 }; S.history = [];
     S.used = new Set();
     closeCelebration(); showSetup(false);
     dealRound();
+    const run = $('#hud'); if (run) run.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function newMatch() {
     S.started = false; S.over = false; S.round = 0;
-    S.wins = { p1: 0, p2: 0 }; S.judge = { judged: 0, right: 0 }; S.history = [];
-    S.used = new Set(); S.names = { a: '', b: '' };
-    S.sets = { p1: [], p2: [] }; S.pick = null; S.stake = {}; S.call = null; S.answer = null; S.last = null; S.phase = 'idle';
+    S.score = { player: 0, model: 0 }; S.history = [];
+    S.used = new Set();
+    S.set = []; S.pick = null; S.last = null; S.phase = 'idle';
     closeCelebration();
     if (resultBox) { resultBox.classList.remove('show'); resultBox.innerHTML = ''; }
     if (cardsBox) cardsBox.innerHTML = '';
@@ -571,7 +567,6 @@
   const nm2 = $('#btn-newmatch2'); if (nm2) nm2.addEventListener('click', newMatch);
   const cl = $('#btn-closematch'); if (cl) cl.addEventListener('click', closeCelebration);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCelebration(); });
-  [$('#name-a'), $('#name-b')].forEach(inp => { if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') startMatch(); }); });
 
   if (POOL.length && cardsBox) { showSetup(true); renderHud(); }
   else if (cardsBox) cardsBox.innerHTML = '<div class="rmsg">' + t('ph.missing') + '</div>';
@@ -600,5 +595,21 @@
   window.__newMatch = newMatch;
   window.__commit = commit;
   window.__nextRound = nextRound;
+  window.__dealRound = dealRound;
   if (window.__bootPrefs) window.__bootPrefs();
+
+  /* ---------- the four-step model path ---------- */
+  (function(){
+    var bar=document.getElementById('pstepbar'); if(!bar) return;
+    var tabs=[].slice.call(bar.querySelectorAll('.ptab'));
+    var panels=[].slice.call(document.querySelectorAll('#path .ppanel'));
+    function go(i){
+      tabs.forEach(function(t,k){ t.classList.toggle('on',k===i); t.setAttribute('aria-selected',k===i?'true':'false'); });
+      panels.forEach(function(p,k){ p.classList.toggle('on',k===i); });
+    }
+    tabs.forEach(function(t,k){ t.addEventListener('click',function(){ go(k); }); });
+    go(0);
+    window.__pathGo=go;
+  })();
+
 })();
