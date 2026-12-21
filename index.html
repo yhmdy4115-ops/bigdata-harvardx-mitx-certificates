@@ -432,6 +432,13 @@ code{font-family:var(--f-mono); font-size:.88em; padding:.12em .4em; border-radi
 .frrow{display:flex;justify-content:space-between;gap:.6rem;font-size:.82rem;color:var(--dim);padding:.12rem 0}
 .frrow b{color:var(--ink);font-family:var(--f-mono)}
 
+/* ===== v4: start screen ===== */
+.intro3{display:grid;grid-template-columns:1fr;gap:.8rem;margin:.4rem 0 1.1rem}
+@media(min-width:820px){.intro3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.icard{border:1px solid var(--line);border-radius:16px;padding:.9rem 1rem;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
+.itag{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;color:var(--cyan);margin-bottom:.45rem}
+.iline{font-size:.95rem;line-height:1.6;color:var(--ink)}
+
 </style>
 <style>
 /* ================= controls (theme + language) ================= */
@@ -652,7 +659,20 @@ code{font-family:var(--f-mono); font-size:.88em; padding:.12em .4em; border-radi
     <div id="pool-ph"></div>
     <div class="setup" id="setup">
       <div class="stitle" data-i18n="setup.title"></div>
-      <div class="snote" data-i18n="setup.note"></div>
+      <div class="intro3">
+        <div class="icard">
+          <div class="itag" data-i18n="intro.1.tag"></div>
+          <div class="iline" data-i18n="intro.1.line"></div>
+        </div>
+        <div class="icard">
+          <div class="itag" data-i18n="intro.2.tag"></div>
+          <div class="iline" data-i18n="intro.2.line"></div>
+        </div>
+        <div class="icard">
+          <div class="itag" data-i18n="intro.3.tag"></div>
+          <div class="iline" data-i18n="intro.3.line"></div>
+        </div>
+      </div>
       <div class="srow">
         <label class="sf"><span data-i18n="setup.you"></span><input id="name-a" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
         <label class="sf"><span data-i18n="setup.co"></span><input id="name-b" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
@@ -953,7 +973,13 @@ window.I18N = {
     "reveal.run": "تشغيل الكورس",
     "reveal.read": "قراية الموديل (تسجيل / سلوك)",
     "res.rev": "الموديل قال: {s}. الحقيقة من الداتا: {v}.",
-    "res.pred": "الرقم الحقيقي {a}، وإنت توقعت {p}."
+    "res.pred": "الرقم الحقيقي {a}، وإنت توقعت {p}.",
+    "intro.1.tag": "الكروت والداتا",
+    "intro.1.line": "كل كارت طالب حقيقي من الداتا، وكل أرقامه ظاهرة قبل ما تختار.",
+    "intro.2.tag": "الجولات",
+    "intro.2.line": "خمس جولات، وأول واحد يكسب ٣ جولات ياخد الماتش.",
+    "intro.3.tag": "التحديات",
+    "intro.3.line": "مواجهة، ميزانية، تحدي الموديل، تحدي العكس، تحدي التوقع — والموديل حكم مش لاعب."
   },
 
   en: {
@@ -1079,7 +1105,13 @@ window.I18N = {
     "reveal.run": "Course run",
     "reveal.read": "The model's read (registration / behaviour)",
     "res.rev": "The model said: {s}. The truth from the data: {v}.",
-    "res.pred": "The real number is {a}; you predicted {p}."
+    "res.pred": "The real number is {a}; you predicted {p}.",
+    "intro.1.tag": "Cards and data",
+    "intro.1.line": "Every card is a real student, and every number on it is visible before you choose.",
+    "intro.2.tag": "Rounds",
+    "intro.2.line": "Five rounds; the first to three round-wins takes the match.",
+    "intro.3.tag": "Challenges",
+    "intro.3.line": "Duel, budget, the model's call, the reverse call, the prediction — and the model judges, it does not play."
   }
 
 };
