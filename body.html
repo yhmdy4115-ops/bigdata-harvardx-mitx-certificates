@@ -121,28 +121,23 @@
     </div>
     <div class="hud" id="hud">
       <div class="matchbar" id="matchbar">
-        <span class="mround"><span data-i18n="match.turn"></span> <b id="match-turn">1</b></span>
+        <span class="mround"><span data-i18n="match.round"></span> <b id="hud-round">1/5</b></span>
         <span class="mtotals">
-          <i id="lbl-p1">اللاعب ١</i><b class="mg" id="tot-p1">0</b>
+          <i id="lbl-p1">اللاعب ١</i><b class="mg" id="wins-p1">0</b>
           <span class="sep">·</span>
-          <i id="lbl-p2">اللاعب ٢</i><b class="mg2" id="tot-p2">0</b>
-          <span class="sep">·</span>
-          <i data-i18n="res.model"></i><b class="mm" id="tot-m">0</b>
+          <i id="lbl-p2">اللاعب ٢</i><b class="mg2" id="wins-p2">0</b>
         </span>
-        <span class="mtarget" id="match-target"></span>
+        <span class="mtarget" id="match-target" data-i18n="match.target"></span>
       </div>
-      <div class="pill"><b id="hud-points">1000</b><span data-i18n="hud.points"></span></div>
-      <div class="pill r"><b id="hud-opens">0/4</b><span data-i18n="hud.opens"></span></div>
-      <div class="pill t"><b id="hud-turn">—</b><span data-i18n="hud.turn"></span></div>
+      <div class="pill c"><b id="hud-challenge">—</b><span data-i18n="hud.challenge"></span></div>
       <div class="spacer"></div>
       <button class="btn lock" id="btn-lock" disabled data-i18n="btn.lock"></button>
-      <button class="btn ghost small" id="btn-new" data-i18n="btn.new"></button>
     </div>
+    <div class="hudhelp" id="hud-help"></div>
     <div class="cards" id="cards"></div>
     <div class="result" id="result"></div>
     <div class="turnbtns" id="turnbtns">
-      <button class="btn" id="btn-next" type="button" hidden data-i18n="btn.nextturn"></button>
-      <button class="btn" id="btn-final" type="button" hidden data-i18n="btn.final"></button>
+      <button class="btn" id="btn-next" type="button" hidden data-i18n="btn.nextround"></button>
     </div>
     <div class="winner" id="winner"></div>
   </div>
@@ -153,13 +148,17 @@
     <p class="take reveal"><span data-i18n="close.t1"></span><br><span data-i18n="close.t2"></span></p>
     <div class="team reveal">
       <div class="tlabel" data-i18n="team.label"></div>
-      <div class="tnames"><span>يوسف حمدي</span><span>محمود بدران</span><span>يوأنس جرجس</span><span>علياء</span><span>شهد محمد</span><span>مريم عبد الحي</span></div>
+      <div class="tnames"><span>يوسف حمدي</span><span>محمود بدران</span><span>يوأنس جرجس</span><span>علياء خالد</span><span>شهد محمد</span><span>مريم عبد الحي</span></div>
       <div class="tline" data-i18n="team.site"></div>
     </div>
     <div class="credits reveal">
-      <div><b data-i18n="close.name"></b></div>
-      <div class="ltr" style="direction:ltr" data-i18n="close.course"></div>
+            <div class="ltr" style="direction:ltr" data-i18n="close.course"></div>
       <div data-i18n="close.dataset"></div>
+    </div>
+    <div class="links reveal">
+      <a class="linkchip" href="https://github.com/yhmdy4115-ops/bigdata-harvardx-mitx-certificates" target="_blank" rel="noopener"><span class="lchip-i">⌥</span><span data-i18n="link.repo"></span></a>
+      <a class="linkchip" href="https://drive.google.com/file/d/1c6mCSOORtRWrkWBKYcYMM2xYPcbJzNccX/view" target="_blank" rel="noopener"><span class="lchip-i">▤</span><span data-i18n="link.notebook"></span></a>
+      <a class="linkchip" href="https://drive.google.com/drive/folders/1sX59hxQQzso76xeHYD3YMU3pTNvLCk0q" target="_blank" rel="noopener"><span class="lchip-i">▣</span><span data-i18n="link.drive"></span></a>
     </div>
     <div class="src" data-i18n="close.src"></div>
     <div class="footerline"></div>
@@ -174,6 +173,7 @@
     <div class="clabel" data-i18n="win.label"></div>
     <div class="cname" id="win-name"></div>
     <div class="ctotals" id="win-totals"></div>
+    <div class="cacc" id="win-acc"></div>
     <div class="cline" id="win-line"></div>
     <button class="btn big" id="btn-newmatch2" type="button" data-i18n="match.newmatch"></button>
     <button class="clink" id="btn-closematch" type="button" data-i18n="win.close"></button>
