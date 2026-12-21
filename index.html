@@ -1616,6 +1616,7 @@ window.__bootPrefs = function () {
     }
   }
   function startMatch() {
+    const wb = $('#winner'); if (wb) { wb.classList.remove('show'); wb.innerHTML = ''; }
     const a = $('#name-a'), b = $('#name-b');
     S.names = { a: a ? a.value : '', b: b ? b.value : '' };
     S.started = true; S.over = false; S.round = 0;
