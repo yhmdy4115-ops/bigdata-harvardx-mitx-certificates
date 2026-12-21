@@ -1483,20 +1483,20 @@ window.__bootPrefs = function () {
   }
 
   /* ---------- rendering ---------- */
-  function engLine(c) {
+  function engLine(c, maskChapters) {
     return '<div class="eng">' +
       '<div><span>' + t('card.days') + '</span><b>' + fmtNum(c.ndays) + '</b></div>' +
-      '<div><span>' + t('card.chapters') + '</span><b>' + fmtNum(c.nchapters) + '</b></div>' +
+      '<div><span>' + t('card.chapters') + '</span><b>' + (maskChapters ? '•••' : fmtNum(c.nchapters)) + '</b></div>' +
       '<div><span>' + t('card.videos') + '</span><b>' + fmtNum(c.nplay) + '</b></div>' +
       '<div><span>' + t('card.events') + '</span><b>' + fmtNum(c.nevents) + '</b></div>' +
       '</div>';
   }
-  function cardBase(c, extraCls) {
+  function cardBase(c, extraCls, maskChapters) {
     return '<div class="ctop"><span class="cdot"></span><span class="cname ltr">' + c.country + '</span>' +
       '<span style="margin-inline-start:auto;color:var(--dim2);font-family:var(--f-mono);font-size:.7rem">' + c.course + '</span></div>' +
       '<div class="meta"><div><i>' + t('card.loe') + ':</i> <span class="ltr">' + c.loe + '</span></div>' +
       '<div><i>' + t('card.born') + ':</i> <span class="num">' + c.yob + '</span> · <span class="ltr">' + c.gender + '</span></div></div>' +
-      engLine(c);
+      engLine(c, maskChapters);
   }
 
   function renderCards() {
@@ -1510,7 +1510,7 @@ window.__bootPrefs = function () {
     set.forEach(c => {
       const card = el('article', 'card');
       card.dataset.id = c.id;
-      let inner = cardBase(c);
+      let inner = cardBase(c, null, type === 5);
       if (type === 1) {
         if (S.pick === c.id) card.classList.add('inGuest');
         inner += '<div class="pickmark">' + (S.pick === c.id ? t('duel.picked') : t('duel.pick')) + '</div>';
